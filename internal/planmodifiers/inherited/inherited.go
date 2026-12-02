@@ -73,6 +73,24 @@ func (m nullWhenUnsetBool) PlanModifyBool(ctx context.Context, req planmodifier.
 	}
 }
 
+// NullWhenUnsetString returns a plan modifier for a String field governed by a use flag.
+// siblings are the paths of the other fields governed by the same flag.
+func NullWhenUnsetString(siblings ...path.Path) planmodifier.String {
+	return nullWhenUnsetString{siblings: siblings}
+}
+
+type nullWhenUnsetString struct{ siblings []path.Path }
+
+func (m nullWhenUnsetString) Description(_ context.Context) string { return description }
+
+func (m nullWhenUnsetString) MarkdownDescription(_ context.Context) string { return description }
+
+func (m nullWhenUnsetString) PlanModifyString(ctx context.Context, req planmodifier.StringRequest, resp *planmodifier.StringResponse) {
+	if unset(ctx, req.Config, req.ConfigValue, m.siblings, &resp.Diagnostics) {
+		resp.PlanValue = types.StringNull()
+	}
+}
+
 // NullWhenUnsetObject returns a plan modifier for an Object field governed by a use flag.
 // siblings are the paths of the other fields governed by the same flag.
 func NullWhenUnsetObject(siblings ...path.Path) planmodifier.Object {
