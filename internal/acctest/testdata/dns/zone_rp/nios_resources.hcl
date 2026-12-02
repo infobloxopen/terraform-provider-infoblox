@@ -1018,6 +1018,49 @@ case "soa_inheritance" {
 
 }
 
+case "record_name_policy_inheritance" {
+  backend  = "nios"
+  parallel = true
+
+  # A zone-level record name policy overrides the grid policy.
+  step {
+    nios {
+      fqdn               = "{{random}}.com"
+      view               = "default"
+      grid_primary       = [{ name = "{{grid_member_hostname}}" }]
+      record_name_policy = "Allow Any"
+    }
+    check = {
+      "nios.record_name_policy" = "Allow Any"
+    }
+  }
+
+  # Removing the override switches the zone back to the grid policy in this apply.
+  step {
+    nios {
+      fqdn         = "{{random}}.com"
+      view         = "default"
+      grid_primary = [{ name = "{{grid_member_hostname}}" }]
+    }
+    check_absent = ["nios.record_name_policy"]
+  }
+
+  # An unrelated change leaves the zone on the grid policy.
+  step {
+    nios {
+      fqdn         = "{{random}}.com"
+      view         = "default"
+      grid_primary = [{ name = "{{grid_member_hostname}}" }]
+      comment      = "policy inherited"
+    }
+    check = {
+      "nios.comment" = "policy inherited"
+    }
+    check_absent = ["nios.record_name_policy"]
+  }
+
+}
+
 case "soa_serial_number" {
   backend  = "nios"
   parallel = true

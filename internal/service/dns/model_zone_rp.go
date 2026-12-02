@@ -277,6 +277,9 @@ var ZoneRpResourceNiosSchemaAttributes = map[string]schema.Attribute{
 		Validators: []validator.String{
 			customvalidator.StringNotEmpty(),
 		},
+		PlanModifiers: []planmodifier.String{
+			inherited.NullWhenUnsetString(),
+		},
 		MarkdownDescription: "The hostname policy for records under this zone.",
 	},
 	"rpz_drop_ip_rule_enabled": schema.BoolAttribute{
@@ -593,6 +596,9 @@ func (m *NIOSZoneRpModel) Flatten(ctx context.Context, from *coremodel.NIOSZoneR
 	m.SoaSerialNumber = flex.FlattenInt64Pointer(from.SoaSerialNumber)
 	m.SubstituteName = flex.FlattenStringPointerEmptyAsNull(from.SubstituteName)
 	m.View = flex.FlattenStringPointerEmptyAsNull(from.View)
+	if from.UseRecordNamePolicy != nil && !*from.UseRecordNamePolicy {
+		m.RecordNamePolicy = types.StringNull()
+	}
 	if from.UseGridZoneTimer != nil && !*from.UseGridZoneTimer {
 		m.SoaDefaultTtl = types.Int64Null()
 		m.SoaExpire = types.Int64Null()

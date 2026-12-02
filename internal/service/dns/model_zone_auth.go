@@ -450,9 +450,12 @@ var ZoneAuthResourceNiosSchemaAttributes = map[string]schema.Attribute{
 		MarkdownDescription: "If this is set to True, more information is logged for DNS integrity checks for this zone.",
 	},
 	"dnssec_key_params": schema.SingleNestedAttribute{
-		Attributes:          ZoneAuthDnssecKeyParamsResourceSchemaAttributes,
-		Optional:            true,
-		Computed:            true,
+		Attributes: ZoneAuthDnssecKeyParamsResourceSchemaAttributes,
+		Optional:   true,
+		Computed:   true,
+		PlanModifiers: []planmodifier.Object{
+			inherited.NullWhenUnsetObject(),
+		},
 		MarkdownDescription: "",
 	},
 	"dnssec_keys": schema.ListNestedAttribute{
@@ -680,9 +683,12 @@ var ZoneAuthResourceNiosSchemaAttributes = map[string]schema.Attribute{
 		MarkdownDescription: "Restarts the member service.",
 	},
 	"scavenging_settings": schema.SingleNestedAttribute{
-		Attributes:          ZoneAuthScavengingSettingsResourceSchemaAttributes,
-		Optional:            true,
-		Computed:            true,
+		Attributes: ZoneAuthScavengingSettingsResourceSchemaAttributes,
+		Optional:   true,
+		Computed:   true,
+		PlanModifiers: []planmodifier.Object{
+			inherited.NullWhenUnsetObject(path.Root("nios").AtName("last_queried_acl")),
+		},
 		MarkdownDescription: "",
 	},
 	"set_soa_serial_number": schema.BoolAttribute{
@@ -1279,6 +1285,12 @@ func (m *NIOSZoneAuthModel) Flatten(ctx context.Context, from *coremodel.NIOSZon
 	m.UseImportFrom = flex.FlattenBoolPointer(from.UseImportFrom)
 	m.View = flex.FlattenStringPointerEmptyAsNull(from.View)
 	m.ZoneFormat = flex.FlattenStringPointerEmptyAsNull(from.ZoneFormat)
+	if from.UseDnssecKeyParams != nil && !*from.UseDnssecKeyParams {
+		m.DnssecKeyParams = types.ObjectNull(ZoneAuthDnssecKeyParamsAttrTypes)
+	}
+	if from.UseScavengingSettings != nil && !*from.UseScavengingSettings {
+		m.ScavengingSettings = types.ObjectNull(ZoneAuthScavengingSettingsAttrTypes)
+	}
 	if from.UseGridZoneTimer != nil && !*from.UseGridZoneTimer {
 		m.SoaDefaultTtl = types.Int64Null()
 		m.SoaExpire = types.Int64Null()

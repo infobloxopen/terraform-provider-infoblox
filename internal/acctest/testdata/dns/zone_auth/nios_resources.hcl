@@ -1831,6 +1831,52 @@ case "soa_inheritance" {
 
 }
 
+case "use_flag_inheritance" {
+  backend  = "nios"
+  parallel = true
+
+  # Zone-level DNSSEC key parameters and scavenging settings override the grid values.
+  step {
+    nios {
+      fqdn                = "{{random}}.com"
+      view                = "default"
+      grid_primary        = [{ name = "{{grid_master_hostname}}" }]
+      dnssec_key_params   = { signature_expiration = 432000, nsec3_iterations = 5 }
+      scavenging_settings = { enable_zone_last_queried = true }
+    }
+    check = {
+      "nios.dnssec_key_params.signature_expiration"       = "432000"
+      "nios.dnssec_key_params.nsec3_iterations"           = "5"
+      "nios.scavenging_settings.enable_zone_last_queried" = "true"
+    }
+  }
+
+  # Removing the overrides switches the zone back to the grid values in this apply.
+  step {
+    nios {
+      fqdn         = "{{random}}.com"
+      view         = "default"
+      grid_primary = [{ name = "{{grid_master_hostname}}" }]
+    }
+    check_absent = ["nios.dnssec_key_params.signature_expiration", "nios.dnssec_key_params.nsec3_iterations", "nios.scavenging_settings.enable_zone_last_queried"]
+  }
+
+  # An unrelated change leaves the zone on the grid values.
+  step {
+    nios {
+      fqdn         = "{{random}}.com"
+      view         = "default"
+      grid_primary = [{ name = "{{grid_master_hostname}}" }]
+      comment      = "use flags inherited"
+    }
+    check = {
+      "nios.comment" = "use flags inherited"
+    }
+    check_absent = ["nios.dnssec_key_params.signature_expiration", "nios.dnssec_key_params.nsec3_iterations", "nios.scavenging_settings.enable_zone_last_queried"]
+  }
+
+}
+
 case "soa_serial_number" {
   backend  = "nios"
   parallel = true
