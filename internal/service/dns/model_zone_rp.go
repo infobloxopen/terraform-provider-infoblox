@@ -24,6 +24,7 @@ import (
 	"github.com/infobloxopen/terraform-provider-infoblox/internal/flex"
 	immutable "github.com/infobloxopen/terraform-provider-infoblox/internal/planmodifiers/immutable"
 	importmod "github.com/infobloxopen/terraform-provider-infoblox/internal/planmodifiers/import"
+	"github.com/infobloxopen/terraform-provider-infoblox/internal/planmodifiers/inherited"
 	internaltypes "github.com/infobloxopen/terraform-provider-infoblox/internal/types"
 	customvalidator "github.com/infobloxopen/terraform-provider-infoblox/internal/validator"
 )
@@ -276,6 +277,9 @@ var ZoneRpResourceNiosSchemaAttributes = map[string]schema.Attribute{
 		Validators: []validator.String{
 			customvalidator.StringNotEmpty(),
 		},
+		PlanModifiers: []planmodifier.String{
+			inherited.NullWhenUnsetString(),
+		},
 		MarkdownDescription: "The hostname policy for records under this zone.",
 	},
 	"rpz_drop_ip_rule_enabled": schema.BoolAttribute{
@@ -345,6 +349,9 @@ var ZoneRpResourceNiosSchemaAttributes = map[string]schema.Attribute{
 				path.MatchRelative().AtParent().AtName("soa_retry"),
 			),
 		},
+		PlanModifiers: []planmodifier.Int64{
+			inherited.NullWhenUnsetInt64(path.Root("nios").AtName("soa_expire"), path.Root("nios").AtName("soa_negative_ttl"), path.Root("nios").AtName("soa_refresh"), path.Root("nios").AtName("soa_retry")),
+		},
 		MarkdownDescription: "The Time to Live (TTL) value of the SOA record of this zone. This value is the number of seconds that data is cached.",
 	},
 	"soa_email": schema.StringAttribute{
@@ -353,6 +360,9 @@ var ZoneRpResourceNiosSchemaAttributes = map[string]schema.Attribute{
 		Validators: []validator.String{
 			customvalidator.StringNotEmpty(),
 			customvalidator.ValidateTrimmedString(),
+		},
+		PlanModifiers: []planmodifier.String{
+			inherited.NullWhenUnsetString(),
 		},
 		MarkdownDescription: "The SOA email value for this zone. This value can be in unicode format.",
 	},
@@ -367,6 +377,9 @@ var ZoneRpResourceNiosSchemaAttributes = map[string]schema.Attribute{
 				path.MatchRelative().AtParent().AtName("soa_retry"),
 			),
 		},
+		PlanModifiers: []planmodifier.Int64{
+			inherited.NullWhenUnsetInt64(path.Root("nios").AtName("soa_default_ttl"), path.Root("nios").AtName("soa_negative_ttl"), path.Root("nios").AtName("soa_refresh"), path.Root("nios").AtName("soa_retry")),
+		},
 		MarkdownDescription: "This setting defines the amount of time, in seconds, after which the secondary server stops giving out answers about the zone because the zone data is too old to be useful. The default is one week.",
 	},
 	"soa_negative_ttl": schema.Int64Attribute{
@@ -379,6 +392,9 @@ var ZoneRpResourceNiosSchemaAttributes = map[string]schema.Attribute{
 				path.MatchRelative().AtParent().AtName("soa_refresh"),
 				path.MatchRelative().AtParent().AtName("soa_retry"),
 			),
+		},
+		PlanModifiers: []planmodifier.Int64{
+			inherited.NullWhenUnsetInt64(path.Root("nios").AtName("soa_default_ttl"), path.Root("nios").AtName("soa_expire"), path.Root("nios").AtName("soa_refresh"), path.Root("nios").AtName("soa_retry")),
 		},
 		MarkdownDescription: "The negative Time to Live (TTL) value of the SOA of the zone indicates how long a secondary server can cache data for \"Does Not Respond\" responses.",
 	},
@@ -393,6 +409,9 @@ var ZoneRpResourceNiosSchemaAttributes = map[string]schema.Attribute{
 				path.MatchRelative().AtParent().AtName("soa_retry"),
 			),
 		},
+		PlanModifiers: []planmodifier.Int64{
+			inherited.NullWhenUnsetInt64(path.Root("nios").AtName("soa_default_ttl"), path.Root("nios").AtName("soa_expire"), path.Root("nios").AtName("soa_negative_ttl"), path.Root("nios").AtName("soa_retry")),
+		},
 		MarkdownDescription: "This indicates the interval at which a secondary server sends a message to the primary server for a zone to check that its data is current, and retrieve fresh data if it is not.",
 	},
 	"soa_retry": schema.Int64Attribute{
@@ -405,6 +424,9 @@ var ZoneRpResourceNiosSchemaAttributes = map[string]schema.Attribute{
 				path.MatchRelative().AtParent().AtName("soa_negative_ttl"),
 				path.MatchRelative().AtParent().AtName("soa_refresh"),
 			),
+		},
+		PlanModifiers: []planmodifier.Int64{
+			inherited.NullWhenUnsetInt64(path.Root("nios").AtName("soa_default_ttl"), path.Root("nios").AtName("soa_expire"), path.Root("nios").AtName("soa_negative_ttl"), path.Root("nios").AtName("soa_refresh")),
 		},
 		MarkdownDescription: "This indicates how long a secondary server must wait before attempting to recontact the primary server after a connection failure between the two servers occurs.",
 	},
@@ -574,4 +596,17 @@ func (m *NIOSZoneRpModel) Flatten(ctx context.Context, from *coremodel.NIOSZoneR
 	m.SoaSerialNumber = flex.FlattenInt64Pointer(from.SoaSerialNumber)
 	m.SubstituteName = flex.FlattenStringPointerEmptyAsNull(from.SubstituteName)
 	m.View = flex.FlattenStringPointerEmptyAsNull(from.View)
+	if from.UseRecordNamePolicy != nil && !*from.UseRecordNamePolicy {
+		m.RecordNamePolicy = types.StringNull()
+	}
+	if from.UseGridZoneTimer != nil && !*from.UseGridZoneTimer {
+		m.SoaDefaultTtl = types.Int64Null()
+		m.SoaExpire = types.Int64Null()
+		m.SoaNegativeTtl = types.Int64Null()
+		m.SoaRefresh = types.Int64Null()
+		m.SoaRetry = types.Int64Null()
+	}
+	if from.UseSoaEmail != nil && !*from.UseSoaEmail {
+		m.SoaEmail = types.StringNull()
+	}
 }
