@@ -3,8 +3,10 @@ package dns
 import (
 	"context"
 
+	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/infobloxopen/terraform-provider-infoblox/internal/flex"
+	"github.com/infobloxopen/terraform-provider-infoblox/internal/utils"
 )
 
 // ValidateZoneDelegated validates the ZoneDelegated configuration.
@@ -18,6 +20,7 @@ func ValidateZoneDelegated(ctx context.Context, data ZoneDelegatedModel, resp *r
 }
 
 func validateZoneDelegatedNIOSConfig(ctx context.Context, m *NIOSZoneDelegatedModel, resp *resource.ValidateConfigResponse) {
+	utils.ValidateZonePrefixConfig(m.Fqdn, m.ZoneFormat, m.Prefix, path.Root("nios").AtName("prefix"), &resp.Diagnostics)
 
 	if m.DelegateTo.IsUnknown() || m.NsGroup.IsUnknown() {
 		return

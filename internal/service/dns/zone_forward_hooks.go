@@ -4,8 +4,10 @@ import (
 	"context"
 
 	"github.com/hashicorp/terraform-plugin-framework/diag"
+	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/infobloxopen/terraform-provider-infoblox/internal/flex"
+	"github.com/infobloxopen/terraform-provider-infoblox/internal/utils"
 )
 
 // ValidateZoneForward validates the ZoneForward configuration.
@@ -19,6 +21,7 @@ func ValidateZoneForward(ctx context.Context, data ZoneForwardModel, resp *resou
 }
 
 func validateZoneForwardNIOSConfig(ctx context.Context, m *NIOSZoneForwardModel, resp *resource.ValidateConfigResponse) {
+	utils.ValidateZonePrefixConfig(m.Fqdn, m.ZoneFormat, m.Prefix, path.Root("nios").AtName("prefix"), &resp.Diagnostics)
 }
 
 func validateZoneForwardUDDIConfig(ctx context.Context, m *UDDIZoneForwardModel, resp *resource.ValidateConfigResponse) {

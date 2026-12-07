@@ -120,7 +120,7 @@ Read-Only:
 - `ext_attrs_all` (Map of String) Inherited extensible attributes not set in `ext_attrs`, and the Terraform Internal ID.
 - `external_primaries` (Attributes List) The list of external primary servers. (see [below for nested schema](#nestedatt--results--nios--external_primaries))
 - `external_secondaries` (Attributes List) The list of external secondary servers. (see [below for nested schema](#nestedatt--results--nios--external_secondaries))
-- `fqdn` (String) The name of this DNS zone. For a reverse zone, this is in "address/cidr" format. For other zones, this is in FQDN format. This value can be in unicode format. Note that for a reverse zone, the corresponding zone_format value should be set.
+- `fqdn` (String) The name of this DNS zone. For a reverse zone, this is in "address/cidr" format. For other zones, this is in FQDN format. This value can be in unicode format. Note that for a reverse zone, the corresponding zone_format value should be set. For a classless IPv4 reverse zone (RFC 2317, a netmask between 25 and 31 bits), prefix must also be set.
 - `grid_primary` (Attributes List) The grid primary servers for this zone. (see [below for nested schema](#nestedatt--results--nios--grid_primary))
 - `grid_secondaries` (Attributes List) The list with Grid members that are secondary servers for this zone. (see [below for nested schema](#nestedatt--results--nios--grid_secondaries))
 - `last_queried_acl` (Attributes List) Determines last queried ACL for the specified IPv4 or IPv6 addresses and networks in scavenging settings. (see [below for nested schema](#nestedatt--results--nios--last_queried_acl))

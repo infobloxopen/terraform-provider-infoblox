@@ -223,7 +223,7 @@ var ZoneForwardResourceNiosSchemaAttributes = map[string]schema.Attribute{
 			customvalidator.IsValidNIOSDomainName(),
 			customvalidator.IsNotArpa(),
 		},
-		MarkdownDescription: "The name of this DNS zone. For a reverse zone, this is in \"address/cidr\" format. For other zones, this is in FQDN format. This value can be in unicode format. Note that for a reverse zone, the corresponding zone_format value should be set.",
+		MarkdownDescription: "The name of this DNS zone. For a reverse zone, this is in \"address/cidr\" format. For other zones, this is in FQDN format. This value can be in unicode format. Note that for a reverse zone, the corresponding zone_format value should be set. For a classless IPv4 reverse zone (RFC 2317, a netmask between 25 and 31 bits), prefix must also be set.",
 	},
 	"locked": schema.BoolAttribute{
 		Optional:            true,
