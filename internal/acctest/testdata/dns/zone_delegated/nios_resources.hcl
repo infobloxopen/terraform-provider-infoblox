@@ -435,33 +435,40 @@ case "prefix" {
   prerequisites_hcl = <<-PREREQ
   resource "infoblox_zone_auth" "test" {
     nios = {
-      fqdn = "{{random}}.com"
+      fqdn        = "{{random_ipv4_network}}/24"
+      view        = "default"
+      zone_format = "IPV4"
     }
   }
   PREREQ
 
   step {
     nios {
-      fqdn        = "{{random2}}.${infoblox_zone_auth.test.nios.fqdn}"
+      fqdn        = "{{random_ipv4_network}}/29"
+      view        = "default"
+      zone_format = "IPV4"
       delegate_to = [{ name = "{{random3}}.com", address = "10.0.0.1" }]
-      prefix      = "{{random4}}"
+      prefix      = "0/29"
     }
+    depends_on = [infoblox_zone_auth.test]
     check = {
-      "nios.prefix" = "{{random4}}"
+      "nios.prefix" = "0/29"
     }
   }
 
   step {
     nios {
-      fqdn        = "{{random2}}.${infoblox_zone_auth.test.nios.fqdn}"
+      fqdn        = "{{random_ipv4_network}}/29"
+      view        = "default"
+      zone_format = "IPV4"
       delegate_to = [{ name = "{{random3}}.com", address = "10.0.0.1" }]
-      prefix      = "{{random4}}"
+      prefix      = "0-7"
     }
+    depends_on = [infoblox_zone_auth.test]
     check = {
-      "nios.prefix" = "{{random4}}"
+      "nios.prefix" = "0-7"
     }
   }
-
 }
 
 case "zone_format_ipv4" {

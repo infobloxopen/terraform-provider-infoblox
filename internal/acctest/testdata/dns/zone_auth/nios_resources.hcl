@@ -1462,26 +1462,27 @@ case "prefix" {
 
   step {
     nios {
-      fqdn   = "{{random}}.com"
-      view   = "default"
-      prefix = "128/26"
+      fqdn        = "{{random_ipv4_network}}/29"
+      view        = "default"
+      zone_format = "IPV4"
+      prefix      = "0/29"
     }
     check = {
-      "nios.prefix" = "128/26"
+      "nios.prefix" = "0/29"
     }
   }
 
   step {
     nios {
-      fqdn   = "{{random}}.com"
-      view   = "default"
-      prefix = "121/26"
+      fqdn        = "{{random_ipv4_network}}/29"
+      view        = "default"
+      zone_format = "IPV4"
+      prefix      = "0-7"
     }
     check = {
-      "nios.prefix" = "121/26"
+      "nios.prefix" = "0-7"
     }
   }
-
 }
 
 case "record_name_policy" {

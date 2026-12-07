@@ -4,6 +4,7 @@ import (
 	"context"
 
 	"github.com/hashicorp/terraform-plugin-framework/diag"
+	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/types/basetypes"
 	"github.com/infobloxopen/terraform-provider-infoblox/internal/flex"
@@ -18,6 +19,7 @@ func ValidateZoneStub(ctx context.Context, data ZoneStubModel, resp *resource.Va
 }
 
 func validateZoneStubNIOSConfig(ctx context.Context, m *NIOSZoneStubModel, resp *resource.ValidateConfigResponse) {
+	utils.ValidateZonePrefixConfig(m.Fqdn, m.ZoneFormat, m.Prefix, path.Root("nios").AtName("prefix"), &resp.Diagnostics)
 }
 
 func PostFlattenZoneStubNIOS(ctx context.Context, planned, flattened *NIOSZoneStubModel, diags *diag.Diagnostics) {
