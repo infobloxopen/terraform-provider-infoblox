@@ -676,3 +676,64 @@ case "view" {
     }
   }
 }
+
+# initial_soa_serial is create-only: removing it from config keeps the value (NPA-3422).
+case "initial_soa_serial_removed" {
+  backend  = "uddi"
+  parallel = true
+
+  step {
+    uddi {
+      fqdn               = "{{random}}.com."
+      primary_type       = "cloud"
+      initial_soa_serial = 10
+    }
+    check = {
+      "uddi.initial_soa_serial" = "10"
+    }
+  }
+
+  step {
+    uddi {
+      fqdn         = "{{random}}.com."
+      primary_type = "cloud"
+    }
+    check = {
+      "uddi.initial_soa_serial" = "10"
+    }
+  }
+
+}
+
+# parent is read-only and set by the API for a child zone (NPA-3164).
+case "parent" {
+  backend           = "uddi"
+  parallel          = true
+  prerequisites_hcl = <<-PREREQ
+  resource "infoblox_view" "test" {
+    uddi = {
+      name = "{{random}}"
+    }
+  }
+  resource "infoblox_zone_auth" "parent" {
+    uddi = {
+      fqdn         = "{{random2}}.com."
+      primary_type = "cloud"
+      view         = infoblox_view.test.id
+    }
+  }
+  PREREQ
+
+  step {
+    uddi {
+      fqdn         = "{{random3}}.${infoblox_zone_auth.parent.uddi.fqdn}"
+      primary_type = "cloud"
+      view         = infoblox_view.test.id
+    }
+    depends_on = [infoblox_view.test, infoblox_zone_auth.parent]
+    check_pair = {
+      "uddi.parent" = infoblox_zone_auth.parent.id
+    }
+  }
+
+}
