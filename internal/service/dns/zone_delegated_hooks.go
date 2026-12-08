@@ -3,8 +3,10 @@ package dns
 import (
 	"context"
 
+	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/infobloxopen/terraform-provider-infoblox/internal/flex"
+	"github.com/infobloxopen/terraform-provider-infoblox/internal/utils"
 )
 
 // ValidateZoneDelegated validates the ZoneDelegated configuration.
@@ -33,4 +35,18 @@ func validateZoneDelegatedNIOSConfig(ctx context.Context, m *NIOSZoneDelegatedMo
 }
 
 func validateZoneDelegatedUDDIConfig(ctx context.Context, m *UDDIZoneDelegatedModel, resp *resource.ValidateConfigResponse) {
+}
+
+// delegateToWriteOnlyFields are delegate_to fields that NIOS accepts but never returns.
+var delegateToWriteOnlyFields = []string{"stealth", "tsig_key", "tsig_key_alg", "tsig_key_name", "use_tsig_key_name"}
+
+func PostFlattenZoneDelegatedNIOS(ctx context.Context, planned, flattened *NIOSZoneDelegatedModel, diags *diag.Diagnostics) {
+	if planned == nil || flattened == nil {
+		return
+	}
+
+	// NIOS returns delegate_to in its own order and without the write-only fields.
+	delegateTo, d := utils.AlignNestedListToPlan(ctx, planned.DelegateTo, flattened.DelegateTo, []string{"name", "address"}, delegateToWriteOnlyFields)
+	diags.Append(d...)
+	flattened.DelegateTo = delegateTo
 }

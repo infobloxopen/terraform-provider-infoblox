@@ -410,8 +410,10 @@ func (m *ZoneDelegatedModel) Flatten(ctx context.Context, resp *coremodel.ZoneDe
 	if niosModel == nil {
 		niosModel = &NIOSZoneDelegatedModel{}
 	}
+	plannedNIOS := flex.ExpandNestedObject[NIOSZoneDelegatedModel](ctx, m.NIOS, diags)
 	niosModel.Flatten(ctx, resp.NIOS, diags)
 	if resp.NIOS != nil {
+		PostFlattenZoneDelegatedNIOS(ctx, plannedNIOS, niosModel, diags)
 		m.NIOS = flex.FlattenNestedObject(ctx, niosModel, NIOSZoneDelegatedAttrTypes, diags)
 	} else {
 		m.NIOS = types.ObjectNull(NIOSZoneDelegatedAttrTypes)
