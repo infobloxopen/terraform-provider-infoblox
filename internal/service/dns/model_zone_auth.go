@@ -893,8 +893,8 @@ var ZoneAuthResourceUddiSchemaAttributes = map[string]schema.Attribute{
 	"initial_soa_serial": schema.Int64Attribute{
 		Optional: true,
 		Computed: true,
-		Default:  int64default.StaticInt64(1),
 		PlanModifiers: []planmodifier.Int64{
+			int64planmodifier.UseStateForUnknown(),
 			int64planmodifier.RequiresReplaceIfConfigured(),
 		},
 		MarkdownDescription: "On-create-only. SOA serial is allowed to be set when the authoritative zone is created.",
@@ -924,7 +924,6 @@ var ZoneAuthResourceUddiSchemaAttributes = map[string]schema.Attribute{
 		MarkdownDescription: "The resource identifier.",
 	},
 	"parent": schema.StringAttribute{
-		Optional:            true,
 		Computed:            true,
 		MarkdownDescription: "The resource identifier.",
 	},
@@ -1136,7 +1135,6 @@ func (m *UDDIZoneAuthModel) Expand(ctx context.Context, diags *diag.Diagnostics,
 		InternalSecondaries:      flex.ExpandFrameworkListNestedBlock(ctx, m.InternalSecondaries, diags, ExpandInternalSecondary),
 		Notify:                   flex.ExpandBoolPointer(m.Notify),
 		Nsgs:                     flex.ExpandFrameworkListString(ctx, m.Nsgs, diags),
-		Parent:                   flex.ExpandStringPointer(m.Parent),
 		QueryAcl:                 flex.ExpandFrameworkListNestedBlock(ctx, m.QueryAcl, diags, ExpandACLItem),
 		Tags:                     flex.ExpandMapStringAny(ctx, m.Tags, diags),
 		TransferAcl:              flex.ExpandFrameworkListNestedBlock(ctx, m.TransferAcl, diags, ExpandACLItem),

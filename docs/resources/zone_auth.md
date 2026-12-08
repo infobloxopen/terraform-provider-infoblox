@@ -626,7 +626,6 @@ Optional:
 - `internal_secondaries` (Attributes List) Optional. Universal DDI hosts acting as internal secondaries. Order is not significant. (see [below for nested schema](#nestedatt--uddi--internal_secondaries))
 - `notify` (Boolean) Also notify all external secondary DNS servers if enabled.  Defaults to _false_.
 - `nsgs` (List of String) The resource identifier.
-- `parent` (String) The resource identifier.
 - `query_acl` (Attributes List) Optional. Clients must match this ACL to make authoritative queries. Also used for recursive queries if that ACL is unset.  Defaults to empty. (see [below for nested schema](#nestedatt--uddi--query_acl))
 - `tags` (Map of String) Tagging specifics.
 - `transfer_acl` (Attributes List) Optional. Clients must match this ACL to receive zone transfers. (see [below for nested schema](#nestedatt--uddi--transfer_acl))
@@ -636,6 +635,7 @@ Optional:
 
 Read-Only:
 
+- `parent` (String) The resource identifier.
 - `tags_all` (Map of String) All tags including inherited values.
 
 <a id="nestedatt--uddi--external_primaries"></a>
