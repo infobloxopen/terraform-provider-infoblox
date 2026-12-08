@@ -554,3 +554,98 @@ case "import" {
   }
 
 }
+
+# NIOS accepts the TSIG and stealth fields of delegate_to but never returns them (NPA-3214).
+case "delegate_to_tsig" {
+  backend           = "nios"
+  parallel          = true
+  prerequisites_hcl = <<-PREREQ
+  resource "infoblox_zone_auth" "test" {
+    nios = {
+      fqdn = "{{random}}.com"
+    }
+  }
+  PREREQ
+
+  step {
+    nios {
+      fqdn = "{{random2}}.${infoblox_zone_auth.test.nios.fqdn}"
+      delegate_to = [{
+        name              = "{{random3}}.com"
+        address           = "10.0.0.5"
+        stealth           = true
+        tsig_key          = "YWJjMTIza2V5MTIzNDU2Nzg="
+        tsig_key_alg      = "HMAC-MD5"
+        tsig_key_name     = "tsig-key-1"
+        use_tsig_key_name = true
+      }]
+    }
+    check = {
+      "nios.delegate_to.0.stealth"           = "true"
+      "nios.delegate_to.0.tsig_key"          = "YWJjMTIza2V5MTIzNDU2Nzg="
+      "nios.delegate_to.0.tsig_key_alg"      = "HMAC-MD5"
+      "nios.delegate_to.0.tsig_key_name"     = "tsig-key-1"
+      "nios.delegate_to.0.use_tsig_key_name" = "true"
+    }
+  }
+
+  step {
+    nios {
+      fqdn = "{{random2}}.${infoblox_zone_auth.test.nios.fqdn}"
+      delegate_to = [{
+        name              = "{{random3}}.com"
+        address           = "10.0.0.5"
+        stealth           = false
+        tsig_key          = "eHl6Nzg5a2V5MTIzNDU2Nzg="
+        tsig_key_alg      = "HMAC-SHA256"
+        tsig_key_name     = "tsig-key-2"
+        use_tsig_key_name = true
+      }]
+    }
+    check = {
+      "nios.delegate_to.0.stealth"       = "false"
+      "nios.delegate_to.0.tsig_key"      = "eHl6Nzg5a2V5MTIzNDU2Nzg="
+      "nios.delegate_to.0.tsig_key_alg"  = "HMAC-SHA256"
+      "nios.delegate_to.0.tsig_key_name" = "tsig-key-2"
+    }
+  }
+
+}
+
+# NIOS keeps existing delegate_to servers first and appends new ones (NPA-3326).
+case "delegate_to_order" {
+  backend           = "nios"
+  parallel          = true
+  prerequisites_hcl = <<-PREREQ
+  resource "infoblox_zone_auth" "test" {
+    nios = {
+      fqdn = "{{random}}.com"
+    }
+  }
+  PREREQ
+
+  step {
+    nios {
+      fqdn        = "{{random2}}.${infoblox_zone_auth.test.nios.fqdn}"
+      delegate_to = [{ name = "v6.{{random3}}.com", address = "2001:db8::1" }]
+    }
+    check = {
+      "nios.delegate_to.0.name" = "v6.{{random3}}.com"
+    }
+  }
+
+  step {
+    nios {
+      fqdn = "{{random2}}.${infoblox_zone_auth.test.nios.fqdn}"
+      delegate_to = [
+        { name = "v4.{{random3}}.com", address = "10.0.0.6" },
+        { name = "v6.{{random3}}.com", address = "2001:db8::1" },
+      ]
+    }
+    check = {
+      "nios.delegate_to.0.name" = "v4.{{random3}}.com"
+      "nios.delegate_to.1.name" = "v6.{{random3}}.com"
+    }
+  }
+
+}

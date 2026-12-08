@@ -190,3 +190,80 @@ case "name" {
   }
 
 }
+
+# NIOS accepts the TSIG and stealth fields of delegate_to but never returns them (NPA-3325).
+case "delegate_to_tsig" {
+  backend  = "nios"
+  parallel = true
+
+  step {
+    nios {
+      name = "{{random}}"
+      delegate_to = [{
+        name              = "delegate_to_ns_group"
+        address           = "2.3.3.4"
+        stealth           = true
+        tsig_key          = "YWJjMTIza2V5MTIzNDU2Nzg="
+        tsig_key_alg      = "HMAC-MD5"
+        tsig_key_name     = "tsig-key-1"
+        use_tsig_key_name = true
+      }]
+    }
+    check = {
+      "nios.delegate_to.0.stealth"           = "true"
+      "nios.delegate_to.0.tsig_key"          = "YWJjMTIza2V5MTIzNDU2Nzg="
+      "nios.delegate_to.0.tsig_key_alg"      = "HMAC-MD5"
+      "nios.delegate_to.0.tsig_key_name"     = "tsig-key-1"
+      "nios.delegate_to.0.use_tsig_key_name" = "true"
+    }
+  }
+
+  step {
+    nios {
+      name = "{{random}}"
+      delegate_to = [{
+        name              = "delegate_to_ns_group"
+        address           = "2.3.3.4"
+        tsig_key_alg      = "HMAC-SHA256"
+        tsig_key_name     = "tsig-key-2"
+        use_tsig_key_name = true
+      }]
+    }
+    check = {
+      "nios.delegate_to.0.tsig_key_alg"  = "HMAC-SHA256"
+      "nios.delegate_to.0.tsig_key_name" = "tsig-key-2"
+    }
+  }
+
+}
+
+# NIOS keeps existing delegate_to servers first and appends new ones (NPA-3326).
+case "delegate_to_order" {
+  backend  = "nios"
+  parallel = true
+
+  step {
+    nios {
+      name        = "{{random}}"
+      delegate_to = [{ name = "delegate_to_ns_group_v6", address = "2001:db8::1" }]
+    }
+    check = {
+      "nios.delegate_to.0.name" = "delegate_to_ns_group_v6"
+    }
+  }
+
+  step {
+    nios {
+      name = "{{random}}"
+      delegate_to = [
+        { name = "delegate_to_ns_group_v4", address = "2.3.3.4" },
+        { name = "delegate_to_ns_group_v6", address = "2001:db8::1" },
+      ]
+    }
+    check = {
+      "nios.delegate_to.0.name" = "delegate_to_ns_group_v4"
+      "nios.delegate_to.1.name" = "delegate_to_ns_group_v6"
+    }
+  }
+
+}
