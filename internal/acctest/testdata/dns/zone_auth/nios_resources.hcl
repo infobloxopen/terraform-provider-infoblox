@@ -1512,6 +1512,46 @@ case "record_name_policy" {
 
 }
 
+case "record_name_policy_inheritance" {
+  backend  = "nios"
+  parallel = true
+
+  # A zone-level record name policy overrides the grid policy.
+  step {
+    nios {
+      fqdn               = "{{random}}.com"
+      view               = "default"
+      record_name_policy = "Allow Any"
+    }
+    check = {
+      "nios.record_name_policy" = "Allow Any"
+    }
+  }
+
+  # Removing the override switches the zone back to the grid policy in this apply.
+  step {
+    nios {
+      fqdn = "{{random}}.com"
+      view = "default"
+    }
+    check_absent = ["nios.record_name_policy"]
+  }
+
+  # An unrelated change leaves the zone on the grid policy.
+  step {
+    nios {
+      fqdn    = "{{random}}.com"
+      view    = "default"
+      comment = "policy inherited"
+    }
+    check = {
+      "nios.comment" = "policy inherited"
+    }
+    check_absent = ["nios.record_name_policy"]
+  }
+
+}
+
 case "scavenging_settings" {
   backend  = "nios"
   parallel = true
@@ -1774,6 +1814,105 @@ case "soa_retry" {
     check = {
       "nios.soa_retry" = "1700"
     }
+  }
+
+}
+
+case "soa_inheritance" {
+  backend  = "nios"
+  parallel = true
+
+  # Zone-level SOA timers and email override the grid values.
+  step {
+    nios {
+      fqdn             = "{{random}}.com"
+      view             = "default"
+      grid_primary     = [{ name = "{{grid_master_hostname}}" }]
+      soa_default_ttl  = 3601
+      soa_expire       = 2419201
+      soa_negative_ttl = 901
+      soa_refresh      = 10801
+      soa_retry        = 3601
+      soa_email        = "user1@example.com"
+    }
+    check = {
+      "nios.soa_default_ttl"  = "3601"
+      "nios.soa_expire"       = "2419201"
+      "nios.soa_negative_ttl" = "901"
+      "nios.soa_refresh"      = "10801"
+      "nios.soa_retry"        = "3601"
+      "nios.soa_email"        = "user1@example.com"
+    }
+  }
+
+  # Removing the overrides switches the zone back to the grid values in this apply.
+  step {
+    nios {
+      fqdn         = "{{random}}.com"
+      view         = "default"
+      grid_primary = [{ name = "{{grid_master_hostname}}" }]
+    }
+    check_absent = ["nios.soa_default_ttl", "nios.soa_expire", "nios.soa_negative_ttl", "nios.soa_refresh", "nios.soa_retry", "nios.soa_email"]
+  }
+
+  # An unrelated change leaves the zone on the grid values.
+  step {
+    nios {
+      fqdn         = "{{random}}.com"
+      view         = "default"
+      grid_primary = [{ name = "{{grid_master_hostname}}" }]
+      comment      = "soa inherited"
+    }
+    check = {
+      "nios.comment" = "soa inherited"
+    }
+    check_absent = ["nios.soa_default_ttl", "nios.soa_expire", "nios.soa_negative_ttl", "nios.soa_refresh", "nios.soa_retry", "nios.soa_email"]
+  }
+
+}
+
+case "use_flag_inheritance" {
+  backend  = "nios"
+  parallel = true
+
+  # Zone-level DNSSEC key parameters and scavenging settings override the grid values.
+  step {
+    nios {
+      fqdn                = "{{random}}.com"
+      view                = "default"
+      grid_primary        = [{ name = "{{grid_master_hostname}}" }]
+      dnssec_key_params   = { signature_expiration = 432000, nsec3_iterations = 5 }
+      scavenging_settings = { enable_zone_last_queried = true }
+    }
+    check = {
+      "nios.dnssec_key_params.signature_expiration"       = "432000"
+      "nios.dnssec_key_params.nsec3_iterations"           = "5"
+      "nios.scavenging_settings.enable_zone_last_queried" = "true"
+    }
+  }
+
+  # Removing the overrides switches the zone back to the grid values in this apply.
+  step {
+    nios {
+      fqdn         = "{{random}}.com"
+      view         = "default"
+      grid_primary = [{ name = "{{grid_master_hostname}}" }]
+    }
+    check_absent = ["nios.dnssec_key_params.signature_expiration", "nios.dnssec_key_params.nsec3_iterations", "nios.scavenging_settings.enable_zone_last_queried"]
+  }
+
+  # An unrelated change leaves the zone on the grid values.
+  step {
+    nios {
+      fqdn         = "{{random}}.com"
+      view         = "default"
+      grid_primary = [{ name = "{{grid_master_hostname}}" }]
+      comment      = "use flags inherited"
+    }
+    check = {
+      "nios.comment" = "use flags inherited"
+    }
+    check_absent = ["nios.dnssec_key_params.signature_expiration", "nios.dnssec_key_params.nsec3_iterations", "nios.scavenging_settings.enable_zone_last_queried"]
   }
 
 }

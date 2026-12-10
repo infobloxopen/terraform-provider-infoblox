@@ -28,6 +28,7 @@ import (
 	"github.com/infobloxopen/terraform-provider-infoblox/internal/flex"
 	immutable "github.com/infobloxopen/terraform-provider-infoblox/internal/planmodifiers/immutable"
 	importmod "github.com/infobloxopen/terraform-provider-infoblox/internal/planmodifiers/import"
+	"github.com/infobloxopen/terraform-provider-infoblox/internal/planmodifiers/inherited"
 	internaltypes "github.com/infobloxopen/terraform-provider-infoblox/internal/types"
 	customvalidator "github.com/infobloxopen/terraform-provider-infoblox/internal/validator"
 )
@@ -449,9 +450,12 @@ var ZoneAuthResourceNiosSchemaAttributes = map[string]schema.Attribute{
 		MarkdownDescription: "If this is set to True, more information is logged for DNS integrity checks for this zone.",
 	},
 	"dnssec_key_params": schema.SingleNestedAttribute{
-		Attributes:          ZoneAuthDnssecKeyParamsResourceSchemaAttributes,
-		Optional:            true,
-		Computed:            true,
+		Attributes: ZoneAuthDnssecKeyParamsResourceSchemaAttributes,
+		Optional:   true,
+		Computed:   true,
+		PlanModifiers: []planmodifier.Object{
+			inherited.NullWhenUnsetObject(),
+		},
 		MarkdownDescription: "",
 	},
 	"dnssec_keys": schema.ListNestedAttribute{
@@ -667,8 +671,12 @@ var ZoneAuthResourceNiosSchemaAttributes = map[string]schema.Attribute{
 	},
 	"record_name_policy": schema.StringAttribute{
 		Optional: true,
+		Computed: true,
 		Validators: []validator.String{
 			customvalidator.StringNotEmpty(),
+		},
+		PlanModifiers: []planmodifier.String{
+			inherited.NullWhenUnsetString(),
 		},
 		MarkdownDescription: "The hostname policy for records under this zone.",
 	},
@@ -679,9 +687,12 @@ var ZoneAuthResourceNiosSchemaAttributes = map[string]schema.Attribute{
 		MarkdownDescription: "Restarts the member service.",
 	},
 	"scavenging_settings": schema.SingleNestedAttribute{
-		Attributes:          ZoneAuthScavengingSettingsResourceSchemaAttributes,
-		Optional:            true,
-		Computed:            true,
+		Attributes: ZoneAuthScavengingSettingsResourceSchemaAttributes,
+		Optional:   true,
+		Computed:   true,
+		PlanModifiers: []planmodifier.Object{
+			inherited.NullWhenUnsetObject(path.Root("nios").AtName("last_queried_acl")),
+		},
 		MarkdownDescription: "",
 	},
 	"set_soa_serial_number": schema.BoolAttribute{
@@ -701,6 +712,9 @@ var ZoneAuthResourceNiosSchemaAttributes = map[string]schema.Attribute{
 				path.MatchRelative().AtParent().AtName("soa_negative_ttl"),
 			),
 		},
+		PlanModifiers: []planmodifier.Int64{
+			inherited.NullWhenUnsetInt64(path.Root("nios").AtName("soa_expire"), path.Root("nios").AtName("soa_negative_ttl"), path.Root("nios").AtName("soa_refresh"), path.Root("nios").AtName("soa_retry")),
+		},
 		MarkdownDescription: "The Time to Live (TTL) value of the SOA record of this zone. This value is the number of seconds that data is cached.",
 	},
 	"soa_email": schema.StringAttribute{
@@ -709,6 +723,9 @@ var ZoneAuthResourceNiosSchemaAttributes = map[string]schema.Attribute{
 		Validators: []validator.String{
 			customvalidator.StringNotEmpty(),
 			customvalidator.ValidateTrimmedString(),
+		},
+		PlanModifiers: []planmodifier.String{
+			inherited.NullWhenUnsetString(),
 		},
 		MarkdownDescription: "The SOA email value for this zone. This value can be in unicode format.",
 	},
@@ -723,6 +740,9 @@ var ZoneAuthResourceNiosSchemaAttributes = map[string]schema.Attribute{
 				path.MatchRelative().AtParent().AtName("soa_negative_ttl"),
 			),
 		},
+		PlanModifiers: []planmodifier.Int64{
+			inherited.NullWhenUnsetInt64(path.Root("nios").AtName("soa_default_ttl"), path.Root("nios").AtName("soa_negative_ttl"), path.Root("nios").AtName("soa_refresh"), path.Root("nios").AtName("soa_retry")),
+		},
 		MarkdownDescription: "This setting defines the amount of time, in seconds, after which the secondary server stops giving out answers about the zone because the zone data is too old to be useful. The default is one week.",
 	},
 	"soa_negative_ttl": schema.Int64Attribute{
@@ -735,6 +755,9 @@ var ZoneAuthResourceNiosSchemaAttributes = map[string]schema.Attribute{
 				path.MatchRelative().AtParent().AtName("soa_refresh"),
 				path.MatchRelative().AtParent().AtName("soa_retry"),
 			),
+		},
+		PlanModifiers: []planmodifier.Int64{
+			inherited.NullWhenUnsetInt64(path.Root("nios").AtName("soa_default_ttl"), path.Root("nios").AtName("soa_expire"), path.Root("nios").AtName("soa_refresh"), path.Root("nios").AtName("soa_retry")),
 		},
 		MarkdownDescription: "The negative Time to Live (TTL) value of the SOA of the zone indicates how long a secondary server can cache data for \"Does Not Respond\" responses.",
 	},
@@ -749,6 +772,9 @@ var ZoneAuthResourceNiosSchemaAttributes = map[string]schema.Attribute{
 				path.MatchRelative().AtParent().AtName("soa_negative_ttl"),
 			),
 		},
+		PlanModifiers: []planmodifier.Int64{
+			inherited.NullWhenUnsetInt64(path.Root("nios").AtName("soa_default_ttl"), path.Root("nios").AtName("soa_expire"), path.Root("nios").AtName("soa_negative_ttl"), path.Root("nios").AtName("soa_retry")),
+		},
 		MarkdownDescription: "This indicates the interval at which a secondary server sends a message to the primary server for a zone to check that its data is current, and retrieve fresh data if it is not.",
 	},
 	"soa_retry": schema.Int64Attribute{
@@ -761,6 +787,9 @@ var ZoneAuthResourceNiosSchemaAttributes = map[string]schema.Attribute{
 				path.MatchRelative().AtParent().AtName("soa_refresh"),
 				path.MatchRelative().AtParent().AtName("soa_negative_ttl"),
 			),
+		},
+		PlanModifiers: []planmodifier.Int64{
+			inherited.NullWhenUnsetInt64(path.Root("nios").AtName("soa_default_ttl"), path.Root("nios").AtName("soa_expire"), path.Root("nios").AtName("soa_negative_ttl"), path.Root("nios").AtName("soa_refresh")),
 		},
 		MarkdownDescription: "This indicates how long a secondary server must wait before attempting to recontact the primary server after a connection failure between the two servers occurs.",
 	},
@@ -1260,6 +1289,25 @@ func (m *NIOSZoneAuthModel) Flatten(ctx context.Context, from *coremodel.NIOSZon
 	m.UseImportFrom = flex.FlattenBoolPointer(from.UseImportFrom)
 	m.View = flex.FlattenStringPointerEmptyAsNull(from.View)
 	m.ZoneFormat = flex.FlattenStringPointerEmptyAsNull(from.ZoneFormat)
+	if from.UseDnssecKeyParams != nil && !*from.UseDnssecKeyParams {
+		m.DnssecKeyParams = types.ObjectNull(ZoneAuthDnssecKeyParamsAttrTypes)
+	}
+	if from.UseRecordNamePolicy != nil && !*from.UseRecordNamePolicy {
+		m.RecordNamePolicy = types.StringNull()
+	}
+	if from.UseScavengingSettings != nil && !*from.UseScavengingSettings {
+		m.ScavengingSettings = types.ObjectNull(ZoneAuthScavengingSettingsAttrTypes)
+	}
+	if from.UseGridZoneTimer != nil && !*from.UseGridZoneTimer {
+		m.SoaDefaultTtl = types.Int64Null()
+		m.SoaExpire = types.Int64Null()
+		m.SoaNegativeTtl = types.Int64Null()
+		m.SoaRefresh = types.Int64Null()
+		m.SoaRetry = types.Int64Null()
+	}
+	if from.UseSoaEmail != nil && !*from.UseSoaEmail {
+		m.SoaEmail = types.StringNull()
+	}
 }
 
 // Flatten merges API response onto existing UDDI model.
