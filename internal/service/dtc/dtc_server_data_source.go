@@ -52,10 +52,7 @@ type DtcServerDataSourceModel struct {
 
 // FlattenResults flattens core records to the Results list using existing Flatten method.
 func (m *DtcServerDataSourceModel) FlattenResults(ctx context.Context, from []*coremodel.DtcServer, diags *diag.Diagnostics) {
-	if len(from) == 0 {
-		m.Results = types.ListNull(types.ObjectType{AttrTypes: DtcServerAttrTypes})
-		return
-	}
+	// No match gives an empty list, not null.
 	elements := make([]attr.Value, 0, len(from))
 	for _, obj := range from {
 		model := &DtcServerModel{}
