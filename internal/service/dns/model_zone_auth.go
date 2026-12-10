@@ -671,8 +671,12 @@ var ZoneAuthResourceNiosSchemaAttributes = map[string]schema.Attribute{
 	},
 	"record_name_policy": schema.StringAttribute{
 		Optional: true,
+		Computed: true,
 		Validators: []validator.String{
 			customvalidator.StringNotEmpty(),
+		},
+		PlanModifiers: []planmodifier.String{
+			inherited.NullWhenUnsetString(),
 		},
 		MarkdownDescription: "The hostname policy for records under this zone.",
 	},
@@ -1287,6 +1291,9 @@ func (m *NIOSZoneAuthModel) Flatten(ctx context.Context, from *coremodel.NIOSZon
 	m.ZoneFormat = flex.FlattenStringPointerEmptyAsNull(from.ZoneFormat)
 	if from.UseDnssecKeyParams != nil && !*from.UseDnssecKeyParams {
 		m.DnssecKeyParams = types.ObjectNull(ZoneAuthDnssecKeyParamsAttrTypes)
+	}
+	if from.UseRecordNamePolicy != nil && !*from.UseRecordNamePolicy {
+		m.RecordNamePolicy = types.StringNull()
 	}
 	if from.UseScavengingSettings != nil && !*from.UseScavengingSettings {
 		m.ScavengingSettings = types.ObjectNull(ZoneAuthScavengingSettingsAttrTypes)

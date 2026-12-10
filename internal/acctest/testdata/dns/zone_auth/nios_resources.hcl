@@ -1512,6 +1512,46 @@ case "record_name_policy" {
 
 }
 
+case "record_name_policy_inheritance" {
+  backend  = "nios"
+  parallel = true
+
+  # A zone-level record name policy overrides the grid policy.
+  step {
+    nios {
+      fqdn               = "{{random}}.com"
+      view               = "default"
+      record_name_policy = "Allow Any"
+    }
+    check = {
+      "nios.record_name_policy" = "Allow Any"
+    }
+  }
+
+  # Removing the override switches the zone back to the grid policy in this apply.
+  step {
+    nios {
+      fqdn = "{{random}}.com"
+      view = "default"
+    }
+    check_absent = ["nios.record_name_policy"]
+  }
+
+  # An unrelated change leaves the zone on the grid policy.
+  step {
+    nios {
+      fqdn    = "{{random}}.com"
+      view    = "default"
+      comment = "policy inherited"
+    }
+    check = {
+      "nios.comment" = "policy inherited"
+    }
+    check_absent = ["nios.record_name_policy"]
+  }
+
+}
+
 case "scavenging_settings" {
   backend  = "nios"
   parallel = true

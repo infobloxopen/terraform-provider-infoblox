@@ -133,6 +133,43 @@ case "record_name_policy" {
 
 }
 
+case "record_name_policy_inheritance" {
+  backend  = "nios"
+  parallel = true
+
+  # A group-level record name policy overrides the grid policy.
+  step {
+    nios {
+      name               = "{{random}}"
+      record_name_policy = "Allow Any"
+    }
+    check = {
+      "nios.record_name_policy" = "Allow Any"
+    }
+  }
+
+  # Removing the override switches the group back to the grid policy in this apply.
+  step {
+    nios {
+      name = "{{random}}"
+    }
+    check_absent = ["nios.record_name_policy"]
+  }
+
+  # An unrelated change leaves the group on the grid policy.
+  step {
+    nios {
+      name    = "{{random}}"
+      comment = "policy inherited"
+    }
+    check = {
+      "nios.comment" = "policy inherited"
+    }
+    check_absent = ["nios.record_name_policy"]
+  }
+
+}
+
 case "zone_associations" {
   backend  = "nios"
   parallel = true
