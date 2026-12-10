@@ -51,10 +51,7 @@ type DhcpOptionspaceDataSourceModel struct {
 
 // FlattenResults flattens core records to the Results list using existing Flatten method.
 func (m *DhcpOptionspaceDataSourceModel) FlattenResults(ctx context.Context, from []*coremodel.DhcpOptionspace, diags *diag.Diagnostics) {
-	if len(from) == 0 {
-		m.Results = types.ListNull(types.ObjectType{AttrTypes: DhcpOptionspaceAttrTypes})
-		return
-	}
+	// No match gives an empty list, not null.
 	elements := make([]attr.Value, 0, len(from))
 	for _, obj := range from {
 		model := &DhcpOptionspaceModel{}

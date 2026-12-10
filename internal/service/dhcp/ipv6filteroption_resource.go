@@ -195,6 +195,9 @@ func (r *Ipv6filteroptionResource) Read(ctx context.Context, req resource.ReadRe
 				if r.ReadByExtAttrs(ctx, &data, resp) {
 					return
 				}
+				// No Terraform Internal ID to search by (imported, not applied yet), so the object is gone.
+				resp.State.RemoveResource(ctx)
+				return
 			} else {
 				resp.State.RemoveResource(ctx)
 				return
