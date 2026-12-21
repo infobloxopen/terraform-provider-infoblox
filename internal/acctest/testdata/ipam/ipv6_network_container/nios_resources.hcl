@@ -797,6 +797,13 @@ case "same_port_control_discovery_blackout" {
     }
   }
 
+  # Removing the field restores the inherited setting: plans null and applies cleanly.
+  step {
+    nios {
+      network = "{{random_ipv6_network}}"
+    }
+  }
+
 }
 
 case "unmanaged" {

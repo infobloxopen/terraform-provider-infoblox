@@ -424,9 +424,12 @@ var NetworkResourceNiosSchemaAttributes = map[string]schema.Attribute{
 		MarkdownDescription: "Discovered tenant.",
 	},
 	"discovery_basic_poll_settings": schema.SingleNestedAttribute{
-		Attributes:          NetworkDiscoveryBasicPollSettingsResourceSchemaAttributes,
-		Optional:            true,
-		Computed:            true,
+		Attributes: NetworkDiscoveryBasicPollSettingsResourceSchemaAttributes,
+		Optional:   true,
+		Computed:   true,
+		PlanModifiers: []planmodifier.Object{
+			inherited.NullWhenUnsetObject(),
+		},
 		MarkdownDescription: "The discovery basic poll settings for this network.",
 	},
 	"discovery_blackout_setting": schema.SingleNestedAttribute{
@@ -1354,6 +1357,9 @@ func (m *NIOSNetworkModel) Flatten(ctx context.Context, from *coremodel.NIOSNetw
 	m.ZoneAssociations = flex.FlattenFrameworkListNestedBlock(ctx, from.ZoneAssociations, NetworkZoneAssociationsAttrTypes, diags, FlattenNetworkZoneAssociations)
 	if len(m.DynamicAllocation.AttributeTypes(ctx)) == 0 {
 		m.DynamicAllocation = types.ObjectNull(dynamicallocation.NextAvailableNetworkAttrTypes)
+	}
+	if from.UseDiscoveryBasicPollingSettings != nil && !*from.UseDiscoveryBasicPollingSettings {
+		m.DiscoveryBasicPollSettings = types.ObjectNull(NetworkDiscoveryBasicPollSettingsAttrTypes)
 	}
 	if from.UseBlackoutSetting != nil && !*from.UseBlackoutSetting {
 		m.DiscoveryBlackoutSetting = types.ObjectNull(NetworkDiscoveryBlackoutSettingAttrTypes)

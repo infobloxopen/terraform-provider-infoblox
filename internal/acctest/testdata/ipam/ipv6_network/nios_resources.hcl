@@ -21,7 +21,6 @@ case "basic" {
       "nios.preferred_lifetime"                   = "27000"
       "nios.recycle_leases"                       = "true"
       "nios.rir_registration_status"              = "NOT_REGISTERED"
-      "nios.same_port_control_discovery_blackout" = "false"
       "nios.unmanaged"                            = "false"
       "nios.update_dns_on_lease_renewal"          = "false"
       "nios.valid_lifetime"                       = "43200"
@@ -925,6 +924,13 @@ case "same_port_control_discovery_blackout" {
     check = {
       "nios.same_port_control_discovery_blackout" = "true"
       "nios.network"                              = "{{random_ipv6_network}}"
+    }
+  }
+
+  # Removing the field restores the inherited setting: plans null and applies cleanly.
+  step {
+    nios {
+      network = "{{random_ipv6_network}}"
     }
   }
 

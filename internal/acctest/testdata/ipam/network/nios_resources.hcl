@@ -1674,6 +1674,13 @@ case "same_port_control_discovery_blackout" {
     }
   }
 
+  # Removing the field restores the inherited setting: plans null and applies cleanly.
+  step {
+    nios {
+      network = "{{random_cidr_network}}"
+    }
+  }
+
 }
 
 case "send_rir_request" {

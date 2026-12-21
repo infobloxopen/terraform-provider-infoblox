@@ -311,9 +311,12 @@ var RangeResourceNiosSchemaAttributes = map[string]schema.Attribute{
 		MarkdownDescription: "Determines whether a range is disabled or not. When this is set to False, the range is enabled.",
 	},
 	"discovery_basic_poll_settings": schema.SingleNestedAttribute{
-		Attributes:          RangeDiscoveryBasicPollSettingsResourceSchemaAttributes,
-		Optional:            true,
-		Computed:            true,
+		Attributes: RangeDiscoveryBasicPollSettingsResourceSchemaAttributes,
+		Optional:   true,
+		Computed:   true,
+		PlanModifiers: []planmodifier.Object{
+			inherited.NullWhenUnsetObject(),
+		},
 		MarkdownDescription: "",
 	},
 	"discovery_blackout_setting": schema.SingleNestedAttribute{
@@ -1093,6 +1096,9 @@ func (m *NIOSRangeModel) Flatten(ctx context.Context, from *coremodel.NIOSRangeE
 	m.Template = flex.FlattenStringPointerEmptyAsNull(from.Template)
 	m.UnknownClients = flex.FlattenStringPointerEmptyAsNull(from.UnknownClients)
 	m.UpdateDnsOnLeaseRenewal = flex.FlattenBoolPointer(from.UpdateDnsOnLeaseRenewal)
+	if from.UseDiscoveryBasicPollingSettings != nil && !*from.UseDiscoveryBasicPollingSettings {
+		m.DiscoveryBasicPollSettings = types.ObjectNull(RangeDiscoveryBasicPollSettingsAttrTypes)
+	}
 	if from.UseBlackoutSetting != nil && !*from.UseBlackoutSetting {
 		m.DiscoveryBlackoutSetting = types.ObjectNull(RangeDiscoveryBlackoutSettingAttrTypes)
 		m.PortControlBlackoutSetting = types.ObjectNull(RangePortControlBlackoutSettingAttrTypes)

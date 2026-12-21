@@ -290,9 +290,12 @@ var Ipv6networkcontainerResourceNiosSchemaAttributes = map[string]schema.Attribu
 		MarkdownDescription: "The reason for deleting the RIR registration request.",
 	},
 	"discovery_basic_poll_settings": schema.SingleNestedAttribute{
-		Attributes:          Ipv6networkcontainerDiscoveryBasicPollSettingsResourceSchemaAttributes,
-		Optional:            true,
-		Computed:            true,
+		Attributes: Ipv6networkcontainerDiscoveryBasicPollSettingsResourceSchemaAttributes,
+		Optional:   true,
+		Computed:   true,
+		PlanModifiers: []planmodifier.Object{
+			inherited.NullWhenUnsetObject(),
+		},
 		MarkdownDescription: "",
 	},
 	"discovery_blackout_setting": schema.SingleNestedAttribute{
@@ -932,6 +935,9 @@ func (m *NIOSIpv6networkcontainerModel) Flatten(ctx context.Context, from *corem
 	m.ZoneAssociations = flex.FlattenFrameworkListNestedBlock(ctx, from.ZoneAssociations, Ipv6networkcontainerZoneAssociationsAttrTypes, diags, FlattenIpv6networkcontainerZoneAssociations)
 	if len(m.DynamicAllocation.AttributeTypes(ctx)) == 0 {
 		m.DynamicAllocation = types.ObjectNull(dynamicallocation.NextAvailableNetworkContainerAttrTypes)
+	}
+	if from.UseDiscoveryBasicPollingSettings != nil && !*from.UseDiscoveryBasicPollingSettings {
+		m.DiscoveryBasicPollSettings = types.ObjectNull(Ipv6networkcontainerDiscoveryBasicPollSettingsAttrTypes)
 	}
 	if from.UseBlackoutSetting != nil && !*from.UseBlackoutSetting {
 		m.DiscoveryBlackoutSetting = types.ObjectNull(Ipv6networkcontainerDiscoveryBlackoutSettingAttrTypes)
