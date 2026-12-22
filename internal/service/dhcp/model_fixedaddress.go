@@ -379,7 +379,7 @@ var FixedaddressResourceNiosSchemaAttributes = map[string]schema.Attribute{
 	"ext_attrs_all": schema.MapAttribute{
 		Computed:            true,
 		ElementType:         types.StringType,
-		MarkdownDescription: "All ext_attrs including Terraform Internal ID and inherited attributes.",
+		MarkdownDescription: "Inherited extensible attributes not set in `ext_attrs`, and the Terraform Internal ID.",
 		PlanModifiers: []planmodifier.Map{
 			importmod.AssociateInternalId(),
 		},
@@ -415,6 +415,7 @@ var FixedaddressResourceNiosSchemaAttributes = map[string]schema.Attribute{
 	},
 	"mac": schema.StringAttribute{
 		Optional:   true,
+		Computed:   true,
 		CustomType: internaltypes.MACAddressType{},
 		Validators: []validator.String{
 			customvalidator.StringNotEmpty(),
@@ -848,7 +849,6 @@ func (m *NIOSFixedaddressModel) Flatten(ctx context.Context, from *coremodel.NIO
 	m.Disable = flex.FlattenBoolPointer(from.Disable)
 	m.DisableDiscovery = flex.FlattenBoolPointer(from.DisableDiscovery)
 	m.EnableDdns = flex.FlattenBoolPointer(from.EnableDdns)
-	m.EnableImmediateDiscovery = flex.FlattenBoolPointer(from.EnableImmediateDiscovery)
 	m.EnablePxeLeaseTime = flex.FlattenBoolPointer(from.EnablePxeLeaseTime)
 	m.ExtAttrs, m.ExtAttrsAll = flex.FlattenEAs(planExtAttrs, from.ExtAttrs)
 	m.IgnoreDhcpOptionListRequest = flex.FlattenBoolPointer(from.IgnoreDhcpOptionListRequest)

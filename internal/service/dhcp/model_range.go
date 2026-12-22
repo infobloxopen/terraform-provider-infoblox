@@ -421,7 +421,7 @@ var RangeResourceNiosSchemaAttributes = map[string]schema.Attribute{
 	"ext_attrs_all": schema.MapAttribute{
 		Computed:            true,
 		ElementType:         types.StringType,
-		MarkdownDescription: "All ext_attrs including Terraform Internal ID and inherited attributes.",
+		MarkdownDescription: "Inherited extensible attributes not set in `ext_attrs`, and the Terraform Internal ID.",
 		PlanModifiers: []planmodifier.Map{
 			importmod.AssociateInternalId(),
 		},
@@ -1086,14 +1086,11 @@ func (m *NIOSRangeModel) Flatten(ctx context.Context, from *coremodel.NIOSRangeE
 	m.PxeLeaseTime = flex.FlattenInt64Pointer(from.PxeLeaseTime)
 	m.RecycleLeases = flex.FlattenBoolPointer(from.RecycleLeases)
 	m.RelayAgentFilterRules = flex.FlattenFrameworkListNestedBlock(ctx, from.RelayAgentFilterRules, RangeRelayAgentFilterRulesAttrTypes, diags, FlattenRangeRelayAgentFilterRules)
-	m.RestartIfNeeded = flex.FlattenBoolPointer(from.RestartIfNeeded)
 	m.SamePortControlDiscoveryBlackout = flex.FlattenBoolPointer(from.SamePortControlDiscoveryBlackout)
 	m.ServerAssociationType = flex.FlattenStringPointerEmptyAsNull(from.ServerAssociationType)
 	m.SplitMember = FlattenRangeSplitMember(ctx, from.SplitMember, diags)
-	m.SplitScopeExclusionPercent = flex.FlattenInt64Pointer(from.SplitScopeExclusionPercent)
 	m.StartAddr = flex.FlattenIPv4Address(from.StartAddr)
 	m.SubscribeSettings = FlattenRangeSubscribeSettings(ctx, from.SubscribeSettings, diags)
-	m.Template = flex.FlattenStringPointerEmptyAsNull(from.Template)
 	m.UnknownClients = flex.FlattenStringPointerEmptyAsNull(from.UnknownClients)
 	m.UpdateDnsOnLeaseRenewal = flex.FlattenBoolPointer(from.UpdateDnsOnLeaseRenewal)
 	if from.UseDiscoveryBasicPollingSettings != nil && !*from.UseDiscoveryBasicPollingSettings {
