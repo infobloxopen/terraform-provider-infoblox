@@ -490,7 +490,7 @@ var ZoneAuthResourceNiosSchemaAttributes = map[string]schema.Attribute{
 	"ext_attrs_all": schema.MapAttribute{
 		Computed:            true,
 		ElementType:         types.StringType,
-		MarkdownDescription: "All ext_attrs including Terraform Internal ID and inherited attributes.",
+		MarkdownDescription: "Inherited extensible attributes not set in `ext_attrs`, and the Terraform Internal ID.",
 		PlanModifiers: []planmodifier.Map{
 			importmod.AssociateInternalId(),
 		},
@@ -1296,6 +1296,7 @@ func (m *NIOSZoneAuthModel) Flatten(ctx context.Context, from *coremodel.NIOSZon
 		m.RecordNamePolicy = types.StringNull()
 	}
 	if from.UseScavengingSettings != nil && !*from.UseScavengingSettings {
+		m.LastQueriedAcl = types.ListNull(types.ObjectType{AttrTypes: ZoneAuthLastQueriedAclAttrTypes})
 		m.ScavengingSettings = types.ObjectNull(ZoneAuthScavengingSettingsAttrTypes)
 	}
 	if from.UseGridZoneTimer != nil && !*from.UseGridZoneTimer {

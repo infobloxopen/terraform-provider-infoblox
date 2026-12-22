@@ -311,9 +311,12 @@ var RangeResourceNiosSchemaAttributes = map[string]schema.Attribute{
 		MarkdownDescription: "Determines whether a range is disabled or not. When this is set to False, the range is enabled.",
 	},
 	"discovery_basic_poll_settings": schema.SingleNestedAttribute{
-		Attributes:          RangeDiscoveryBasicPollSettingsResourceSchemaAttributes,
-		Optional:            true,
-		Computed:            true,
+		Attributes: RangeDiscoveryBasicPollSettingsResourceSchemaAttributes,
+		Optional:   true,
+		Computed:   true,
+		PlanModifiers: []planmodifier.Object{
+			inherited.NullWhenUnsetObject(),
+		},
 		MarkdownDescription: "",
 	},
 	"discovery_blackout_setting": schema.SingleNestedAttribute{
@@ -418,7 +421,7 @@ var RangeResourceNiosSchemaAttributes = map[string]schema.Attribute{
 	"ext_attrs_all": schema.MapAttribute{
 		Computed:            true,
 		ElementType:         types.StringType,
-		MarkdownDescription: "All ext_attrs including Terraform Internal ID and inherited attributes.",
+		MarkdownDescription: "Inherited extensible attributes not set in `ext_attrs`, and the Terraform Internal ID.",
 		PlanModifiers: []planmodifier.Map{
 			importmod.AssociateInternalId(),
 		},
@@ -662,7 +665,7 @@ var RangeResourceNiosSchemaAttributes = map[string]schema.Attribute{
 		Optional: true,
 		Computed: true,
 		PlanModifiers: []planmodifier.Bool{
-			inherited.NullWhenUnsetBool(path.Root("nios").AtName("discovery_blackout_setting"), path.Root("nios").AtName("port_control_blackout_setting")),
+			inherited.NullWhenUnsetBoolDefault(false, path.Root("nios").AtName("discovery_blackout_setting"), path.Root("nios").AtName("port_control_blackout_setting")),
 		},
 		MarkdownDescription: "If the field is set to True, the discovery blackout setting will be used for port control blackout setting.",
 	},
@@ -1083,16 +1086,16 @@ func (m *NIOSRangeModel) Flatten(ctx context.Context, from *coremodel.NIOSRangeE
 	m.PxeLeaseTime = flex.FlattenInt64Pointer(from.PxeLeaseTime)
 	m.RecycleLeases = flex.FlattenBoolPointer(from.RecycleLeases)
 	m.RelayAgentFilterRules = flex.FlattenFrameworkListNestedBlock(ctx, from.RelayAgentFilterRules, RangeRelayAgentFilterRulesAttrTypes, diags, FlattenRangeRelayAgentFilterRules)
-	m.RestartIfNeeded = flex.FlattenBoolPointer(from.RestartIfNeeded)
 	m.SamePortControlDiscoveryBlackout = flex.FlattenBoolPointer(from.SamePortControlDiscoveryBlackout)
 	m.ServerAssociationType = flex.FlattenStringPointerEmptyAsNull(from.ServerAssociationType)
 	m.SplitMember = FlattenRangeSplitMember(ctx, from.SplitMember, diags)
-	m.SplitScopeExclusionPercent = flex.FlattenInt64Pointer(from.SplitScopeExclusionPercent)
 	m.StartAddr = flex.FlattenIPv4Address(from.StartAddr)
 	m.SubscribeSettings = FlattenRangeSubscribeSettings(ctx, from.SubscribeSettings, diags)
-	m.Template = flex.FlattenStringPointerEmptyAsNull(from.Template)
 	m.UnknownClients = flex.FlattenStringPointerEmptyAsNull(from.UnknownClients)
 	m.UpdateDnsOnLeaseRenewal = flex.FlattenBoolPointer(from.UpdateDnsOnLeaseRenewal)
+	if from.UseDiscoveryBasicPollingSettings != nil && !*from.UseDiscoveryBasicPollingSettings {
+		m.DiscoveryBasicPollSettings = types.ObjectNull(RangeDiscoveryBasicPollSettingsAttrTypes)
+	}
 	if from.UseBlackoutSetting != nil && !*from.UseBlackoutSetting {
 		m.DiscoveryBlackoutSetting = types.ObjectNull(RangeDiscoveryBlackoutSettingAttrTypes)
 		m.PortControlBlackoutSetting = types.ObjectNull(RangePortControlBlackoutSettingAttrTypes)
