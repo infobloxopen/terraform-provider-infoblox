@@ -669,7 +669,7 @@ var NetworkcontainerResourceNiosSchemaAttributes = map[string]schema.Attribute{
 		Optional: true,
 		Computed: true,
 		PlanModifiers: []planmodifier.Bool{
-			inherited.NullWhenUnsetBool(path.Root("nios").AtName("discovery_blackout_setting"), path.Root("nios").AtName("port_control_blackout_setting")),
+			inherited.NullWhenUnsetBoolDefault(false, path.Root("nios").AtName("discovery_blackout_setting"), path.Root("nios").AtName("port_control_blackout_setting")),
 		},
 		MarkdownDescription: "If the field is set to True, the discovery blackout setting will be used for port control blackout setting.",
 	},

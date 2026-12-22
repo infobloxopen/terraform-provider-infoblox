@@ -1683,6 +1683,37 @@ case "same_port_control_discovery_blackout" {
 
 }
 
+# Removing only same_port_control_discovery_blackout while another blackout field
+# stays set keeps the use flag on, so the field goes back to its default (false).
+case "same_port_control_discovery_blackout_partial_removal" {
+  backend  = "nios"
+  parallel = true
+
+  step {
+    nios {
+      network                              = "{{random_cidr_network}}"
+      discovery_blackout_setting           = { enable_blackout = false, blackout_duration = 0 }
+      port_control_blackout_setting        = { enable_blackout = false, blackout_duration = 0 }
+      same_port_control_discovery_blackout = true
+    }
+    check = {
+      "nios.same_port_control_discovery_blackout" = "true"
+    }
+  }
+
+  step {
+    nios {
+      network                       = "{{random_cidr_network}}"
+      discovery_blackout_setting    = { enable_blackout = false, blackout_duration = 0 }
+      port_control_blackout_setting = { enable_blackout = false, blackout_duration = 0 }
+    }
+    check = {
+      "nios.same_port_control_discovery_blackout" = "false"
+    }
+  }
+
+}
+
 case "send_rir_request" {
   backend  = "nios"
   parallel = true

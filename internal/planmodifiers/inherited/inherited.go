@@ -73,6 +73,57 @@ func (m nullWhenUnsetBool) PlanModifyBool(ctx context.Context, req planmodifier.
 	}
 }
 
+// NullWhenUnsetBoolDefault is NullWhenUnsetBool for a field that has a default.
+// When the field is unset but another field governed by the same flag is set, the
+// flag stays true and NIOS applies def, so the plan is def instead of the last
+// value in state. A schema Default can't be used: Terraform applies it before plan
+// modifiers, so null -> def -> null would mark every plan as a change.
+func NullWhenUnsetBoolDefault(def bool, siblings ...path.Path) planmodifier.Bool {
+	return nullWhenUnsetBoolDefault{def: def, siblings: siblings}
+}
+
+type nullWhenUnsetBoolDefault struct {
+	def      bool
+	siblings []path.Path
+}
+
+func (m nullWhenUnsetBoolDefault) Description(_ context.Context) string {
+	return description + " Plans the default when only another field governed by the flag is set."
+}
+
+func (m nullWhenUnsetBoolDefault) MarkdownDescription(ctx context.Context) string {
+	return m.Description(ctx)
+}
+
+func (m nullWhenUnsetBoolDefault) PlanModifyBool(ctx context.Context, req planmodifier.BoolRequest, resp *planmodifier.BoolResponse) {
+	if !req.ConfigValue.IsNull() {
+		return
+	}
+	if unset(ctx, req.Config, req.ConfigValue, m.siblings, &resp.Diagnostics) {
+		resp.PlanValue = types.BoolNull()
+		return
+	}
+	if siblingSet(ctx, req.Config, m.siblings, &resp.Diagnostics) {
+		resp.PlanValue = types.BoolValue(m.def)
+	}
+}
+
+// siblingSet reports whether a sibling field is known and set in config, so the
+// use flag will be true. An unknown sibling is not counted.
+func siblingSet(ctx context.Context, config tfsdk.Config, siblings []path.Path, diags *diag.Diagnostics) bool {
+	for _, p := range siblings {
+		var v attr.Value
+		diags.Append(config.GetAttribute(ctx, p, &v)...)
+		if diags.HasError() {
+			return false
+		}
+		if v != nil && !v.IsNull() && !v.IsUnknown() {
+			return true
+		}
+	}
+	return false
+}
+
 // NullWhenUnsetObject returns a plan modifier for an Object field governed by a use flag.
 // siblings are the paths of the other fields governed by the same flag.
 func NullWhenUnsetObject(siblings ...path.Path) planmodifier.Object {

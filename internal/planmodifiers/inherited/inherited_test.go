@@ -95,6 +95,36 @@ func TestNullWhenUnsetBool(t *testing.T) {
 	}
 }
 
+func TestNullWhenUnsetBoolDefault(t *testing.T) {
+	unknownObj := tftypes.NewValue(objTfType, tftypes.UnknownValue)
+	cases := []struct {
+		name   string
+		config tfsdk.Config
+		want   types.Bool
+	}{
+		{"field and siblings unset: plan null", config(nullTtl, nullFlag, nullObj), types.BoolNull()},
+		{"field set to true: keep plan", config(nullTtl, tftypes.NewValue(tftypes.Bool, true), nullObj), types.BoolValue(true)},
+		{"field unset, object sibling set: plan default", config(nullTtl, nullFlag, setObj), types.BoolValue(false)},
+		{"field unset, int sibling set: plan default", config(tftypes.NewValue(tftypes.Number, 300), nullFlag, nullObj), types.BoolValue(false)},
+		{"field unset, sibling unknown: keep plan", config(nullTtl, nullFlag, unknownObj), types.BoolValue(true)},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			var cv types.Bool
+			tc.config.GetAttribute(context.Background(), flagPath, &cv)
+			req := planmodifier.BoolRequest{Config: tc.config, ConfigValue: cv, PlanValue: types.BoolValue(true), StateValue: types.BoolValue(true)}
+			resp := &planmodifier.BoolResponse{PlanValue: req.PlanValue}
+			NullWhenUnsetBoolDefault(false, ttlPath, objPath).PlanModifyBool(context.Background(), req, resp)
+			if resp.Diagnostics.HasError() {
+				t.Fatalf("unexpected diagnostics: %v", resp.Diagnostics)
+			}
+			if !resp.PlanValue.Equal(tc.want) {
+				t.Errorf("plan = %s, want %s", resp.PlanValue, tc.want)
+			}
+		})
+	}
+}
+
 func TestNullWhenUnsetObject(t *testing.T) {
 	stateObj := types.ObjectValueMust(objAttrTypes, map[string]attr.Value{"enable": types.BoolValue(true)})
 	cases := []struct {
