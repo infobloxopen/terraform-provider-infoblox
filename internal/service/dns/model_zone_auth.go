@@ -1289,6 +1289,7 @@ func (m *NIOSZoneAuthModel) Flatten(ctx context.Context, from *coremodel.NIOSZon
 		m.DnssecKeyParams = types.ObjectNull(ZoneAuthDnssecKeyParamsAttrTypes)
 	}
 	if from.UseScavengingSettings != nil && !*from.UseScavengingSettings {
+		m.LastQueriedAcl = types.ListNull(types.ObjectType{AttrTypes: ZoneAuthLastQueriedAclAttrTypes})
 		m.ScavengingSettings = types.ObjectNull(ZoneAuthScavengingSettingsAttrTypes)
 	}
 	if from.UseGridZoneTimer != nil && !*from.UseGridZoneTimer {
