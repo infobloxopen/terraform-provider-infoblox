@@ -2528,6 +2528,63 @@ case "same_port_control_discovery_blackout" {
     }
   }
 
+  # Removing the field restores the inherited setting: plans null and applies cleanly.
+  step {
+    nios {
+      start_addr   = "10.0.0.119"
+      end_addr     = "10.0.0.120"
+      network_view = infoblox_network.test_network.nios.network_view
+    }
+    check_absent = ["nios.same_port_control_discovery_blackout", "nios.discovery_blackout_setting", "nios.port_control_blackout_setting"]
+  }
+
+}
+
+case "same_port_control_discovery_blackout_partial_removal" {
+  backend  = "nios"
+  parallel = true
+
+  prerequisites_hcl = <<-PREREQ
+  resource "infoblox_network_view" "test_view" {
+    nios = {
+      name = "{{random_view}}"
+    }
+  }
+  resource "infoblox_network" "test_network" {
+    nios = {
+      network      = "10.0.0.0/24"
+      network_view = infoblox_network_view.test_view.nios.name
+    }
+  }
+  PREREQ
+
+  step {
+    nios {
+      start_addr                           = "10.0.0.119"
+      end_addr                             = "10.0.0.120"
+      network_view                         = infoblox_network.test_network.nios.network_view
+      discovery_blackout_setting           = { enable_blackout = false, blackout_duration = 0 }
+      port_control_blackout_setting        = { enable_blackout = false, blackout_duration = 0 }
+      same_port_control_discovery_blackout = true
+    }
+    check = {
+      "nios.same_port_control_discovery_blackout" = "true"
+    }
+  }
+
+  step {
+    nios {
+      start_addr                    = "10.0.0.119"
+      end_addr                      = "10.0.0.120"
+      network_view                  = infoblox_network.test_network.nios.network_view
+      discovery_blackout_setting    = { enable_blackout = false, blackout_duration = 0 }
+      port_control_blackout_setting = { enable_blackout = false, blackout_duration = 0 }
+    }
+    check = {
+      "nios.same_port_control_discovery_blackout" = "false"
+    }
+  }
+
 }
 
 case "server_association_type" {
