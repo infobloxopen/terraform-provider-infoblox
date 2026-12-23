@@ -24,14 +24,13 @@ case "basic" {
       network_view = infoblox_network_view.test.nios.name
     }
     check = {
-      "nios.network"                              = "14::/64"
-      "nios.address_type"                         = "ADDRESS"
-      "nios.disable"                              = "false"
-      "nios.enable_discovery"                     = "false"
-      "nios.recycle_leases"                       = "true"
-      "nios.restart_if_needed"                    = "false"
-      "nios.same_port_control_discovery_blackout" = "false"
-      "nios.server_association_type"              = "NONE"
+      "nios.network"                 = "14::/64"
+      "nios.address_type"            = "ADDRESS"
+      "nios.disable"                 = "false"
+      "nios.enable_discovery"        = "false"
+      "nios.recycle_leases"          = "true"
+      "nios.restart_if_needed"       = "false"
+      "nios.server_association_type" = "NONE"
     }
   }
 
@@ -1337,6 +1336,66 @@ case "same_port_control_discovery_blackout" {
       end_addr                             = "14::10"
       network_view                         = infoblox_network_view.test.nios.name
       same_port_control_discovery_blackout = false
+    }
+    check = {
+      "nios.same_port_control_discovery_blackout" = "false"
+    }
+  }
+
+  # Removing the field restores the inherited setting: plans null and applies cleanly.
+  step {
+    nios {
+      network      = infoblox_ipv6_network.test.nios.network
+      start_addr   = "14::1"
+      end_addr     = "14::10"
+      network_view = infoblox_network_view.test.nios.name
+    }
+    check_absent = ["nios.same_port_control_discovery_blackout", "nios.discovery_blackout_setting", "nios.port_control_blackout_setting"]
+  }
+
+}
+
+case "same_port_control_discovery_blackout_partial_removal" {
+  backend  = "nios"
+  parallel = true
+
+  prerequisites_hcl = <<-PREREQ
+  resource "infoblox_ipv6_network" "test" {
+    nios = {
+      network = "14::/64"
+      network_view = infoblox_network_view.test.nios.name
+    }
+  }
+  resource "infoblox_network_view" "test" {
+    nios = {
+      name = "{{random}}"
+    }
+  }
+  PREREQ
+
+  step {
+    nios {
+      network                              = infoblox_ipv6_network.test.nios.network
+      start_addr                           = "14::1"
+      end_addr                             = "14::10"
+      network_view                         = infoblox_network_view.test.nios.name
+      discovery_blackout_setting           = { enable_blackout = false, blackout_duration = 0 }
+      port_control_blackout_setting        = { enable_blackout = false, blackout_duration = 0 }
+      same_port_control_discovery_blackout = true
+    }
+    check = {
+      "nios.same_port_control_discovery_blackout" = "true"
+    }
+  }
+
+  step {
+    nios {
+      network                       = infoblox_ipv6_network.test.nios.network
+      start_addr                    = "14::1"
+      end_addr                      = "14::10"
+      network_view                  = infoblox_network_view.test.nios.name
+      discovery_blackout_setting    = { enable_blackout = false, blackout_duration = 0 }
+      port_control_blackout_setting = { enable_blackout = false, blackout_duration = 0 }
     }
     check = {
       "nios.same_port_control_discovery_blackout" = "false"

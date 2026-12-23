@@ -21,7 +21,6 @@ case "basic" {
       "nios.preferred_lifetime"                   = "27000"
       "nios.recycle_leases"                       = "true"
       "nios.rir_registration_status"              = "NOT_REGISTERED"
-      "nios.same_port_control_discovery_blackout" = "false"
       "nios.unmanaged"                            = "false"
       "nios.update_dns_on_lease_renewal"          = "false"
       "nios.valid_lifetime"                       = "43200"
@@ -925,6 +924,45 @@ case "same_port_control_discovery_blackout" {
     check = {
       "nios.same_port_control_discovery_blackout" = "true"
       "nios.network"                              = "{{random_ipv6_network}}"
+    }
+  }
+
+  # Removing the field restores the inherited setting: plans null and applies cleanly.
+  step {
+    nios {
+      network = "{{random_ipv6_network}}"
+    }
+    check_absent = ["nios.same_port_control_discovery_blackout", "nios.discovery_blackout_setting", "nios.port_control_blackout_setting"]
+  }
+
+}
+
+# Removing only same_port_control_discovery_blackout while another blackout field
+# stays set keeps the use flag on, so the field goes back to its default (false).
+case "same_port_control_discovery_blackout_partial_removal" {
+  backend  = "nios"
+  parallel = true
+
+  step {
+    nios {
+      network                              = "{{random_ipv6_network}}"
+      discovery_blackout_setting           = { enable_blackout = false, blackout_duration = 0 }
+      port_control_blackout_setting        = { enable_blackout = false, blackout_duration = 0 }
+      same_port_control_discovery_blackout = true
+    }
+    check = {
+      "nios.same_port_control_discovery_blackout" = "true"
+    }
+  }
+
+  step {
+    nios {
+      network                       = "{{random_ipv6_network}}"
+      discovery_blackout_setting    = { enable_blackout = false, blackout_duration = 0 }
+      port_control_blackout_setting = { enable_blackout = false, blackout_duration = 0 }
+    }
+    check = {
+      "nios.same_port_control_discovery_blackout" = "false"
     }
   }
 
