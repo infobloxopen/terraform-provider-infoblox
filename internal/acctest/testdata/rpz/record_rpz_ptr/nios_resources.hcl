@@ -360,6 +360,16 @@ case "ttl" {
     }
   }
 
+  # Removing ttl restores the inherited value: plans null and sends use_ttl = false.
+  step {
+    nios {
+      ptrdname = "{{random2}}.{{random}}.com"
+      ipv4addr = "{{random_ip}}"
+      rp_zone  = infoblox_zone_rp.test.nios.fqdn
+    }
+    check_absent = ["nios.ttl"]
+  }
+
 }
 
 case "view" {

@@ -543,6 +543,15 @@ case "ttl" {
     }
   }
 
+  # Removing ttl restores the inherited value: plans null and sends use_ttl = false.
+  step {
+    nios {
+      name      = "dtc-lbdn-{{random}}"
+      lb_method = "GLOBAL_AVAILABILITY"
+    }
+    check_absent = ["nios.ttl"]
+  }
+
 }
 
 case "types" {

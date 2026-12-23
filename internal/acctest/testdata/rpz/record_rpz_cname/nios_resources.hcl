@@ -315,14 +315,14 @@ case "ttl" {
     }
   }
 
-  # ttl removed from config after being set: Optional+Computed must absorb
-  # whatever the API reports instead of raising a "was null, but now N" diff.
+  # Removing ttl restores the inherited value: plans null and sends use_ttl = false.
   step {
     nios {
       name      = "{{random2}}.${infoblox_zone_rp.test.nios.fqdn}"
       canonical = "*"
       rp_zone   = infoblox_zone_rp.test.nios.fqdn
     }
+    check_absent = ["nios.ttl"]
   }
 
 }
