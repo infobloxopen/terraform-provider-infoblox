@@ -18,6 +18,7 @@ import (
 	coremodel "github.com/infobloxopen/terraform-provider-infoblox/internal/core/model/dns"
 	"github.com/infobloxopen/terraform-provider-infoblox/internal/flex"
 	importmod "github.com/infobloxopen/terraform-provider-infoblox/internal/planmodifiers/import"
+	"github.com/infobloxopen/terraform-provider-infoblox/internal/planmodifiers/inherited"
 	customvalidator "github.com/infobloxopen/terraform-provider-infoblox/internal/validator"
 )
 
@@ -108,8 +109,12 @@ var SharedrecordgroupResourceNiosSchemaAttributes = map[string]schema.Attribute{
 	},
 	"record_name_policy": schema.StringAttribute{
 		Optional: true,
+		Computed: true,
 		Validators: []validator.String{
 			customvalidator.StringNotEmpty(),
+		},
+		PlanModifiers: []planmodifier.String{
+			inherited.NullWhenUnsetString(),
 		},
 		MarkdownDescription: "The record name policy of this shared record group.",
 	},
@@ -202,4 +207,7 @@ func (m *NIOSSharedrecordgroupModel) Flatten(ctx context.Context, from *coremode
 	m.Name = flex.FlattenStringPointerEmptyAsNull(from.Name)
 	m.RecordNamePolicy = flex.FlattenStringPointerEmptyAsNull(from.RecordNamePolicy)
 	m.ZoneAssociations = flex.FlattenFrameworkListNestedBlock(ctx, from.ZoneAssociations, SharedrecordgroupZoneAssociationsAttrTypes, diags, FlattenSharedrecordgroupZoneAssociations)
+	if from.UseRecordNamePolicy != nil && !*from.UseRecordNamePolicy {
+		m.RecordNamePolicy = types.StringNull()
+	}
 }

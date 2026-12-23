@@ -28,6 +28,7 @@ import (
 	"github.com/infobloxopen/terraform-provider-infoblox/internal/flex"
 	immutable "github.com/infobloxopen/terraform-provider-infoblox/internal/planmodifiers/immutable"
 	importmod "github.com/infobloxopen/terraform-provider-infoblox/internal/planmodifiers/import"
+	"github.com/infobloxopen/terraform-provider-infoblox/internal/planmodifiers/inherited"
 	internaltypes "github.com/infobloxopen/terraform-provider-infoblox/internal/types"
 	customvalidator "github.com/infobloxopen/terraform-provider-infoblox/internal/validator"
 )
@@ -310,15 +311,21 @@ var RangeResourceNiosSchemaAttributes = map[string]schema.Attribute{
 		MarkdownDescription: "Determines whether a range is disabled or not. When this is set to False, the range is enabled.",
 	},
 	"discovery_basic_poll_settings": schema.SingleNestedAttribute{
-		Attributes:          RangeDiscoveryBasicPollSettingsResourceSchemaAttributes,
-		Optional:            true,
-		Computed:            true,
+		Attributes: RangeDiscoveryBasicPollSettingsResourceSchemaAttributes,
+		Optional:   true,
+		Computed:   true,
+		PlanModifiers: []planmodifier.Object{
+			inherited.NullWhenUnsetObject(),
+		},
 		MarkdownDescription: "",
 	},
 	"discovery_blackout_setting": schema.SingleNestedAttribute{
-		Attributes:          RangeDiscoveryBlackoutSettingResourceSchemaAttributes,
-		Optional:            true,
-		Computed:            true,
+		Attributes: RangeDiscoveryBlackoutSettingResourceSchemaAttributes,
+		Optional:   true,
+		Computed:   true,
+		PlanModifiers: []planmodifier.Object{
+			inherited.NullWhenUnsetObject(path.Root("nios").AtName("port_control_blackout_setting"), path.Root("nios").AtName("same_port_control_discovery_blackout")),
+		},
 		MarkdownDescription: "",
 	},
 	"discovery_member": schema.StringAttribute{
@@ -622,9 +629,12 @@ var RangeResourceNiosSchemaAttributes = map[string]schema.Attribute{
 		MarkdownDescription: "An array of DHCP option dhcpoption structs that lists the DHCP options associated with the object.",
 	},
 	"port_control_blackout_setting": schema.SingleNestedAttribute{
-		Attributes:          RangePortControlBlackoutSettingResourceSchemaAttributes,
-		Optional:            true,
-		Computed:            true,
+		Attributes: RangePortControlBlackoutSettingResourceSchemaAttributes,
+		Optional:   true,
+		Computed:   true,
+		PlanModifiers: []planmodifier.Object{
+			inherited.NullWhenUnsetObject(path.Root("nios").AtName("discovery_blackout_setting"), path.Root("nios").AtName("same_port_control_discovery_blackout")),
+		},
 		MarkdownDescription: "",
 	},
 	"pxe_lease_time": schema.Int64Attribute{
@@ -652,9 +662,11 @@ var RangeResourceNiosSchemaAttributes = map[string]schema.Attribute{
 		MarkdownDescription: "Restarts the member service.",
 	},
 	"same_port_control_discovery_blackout": schema.BoolAttribute{
-		Optional:            true,
-		Computed:            true,
-		Default:             booldefault.StaticBool(false),
+		Optional: true,
+		Computed: true,
+		PlanModifiers: []planmodifier.Bool{
+			inherited.NullWhenUnsetBoolDefault(false, path.Root("nios").AtName("discovery_blackout_setting"), path.Root("nios").AtName("port_control_blackout_setting")),
+		},
 		MarkdownDescription: "If the field is set to True, the discovery blackout setting will be used for port control blackout setting.",
 	},
 	"server_association_type": schema.StringAttribute{
@@ -1081,6 +1093,14 @@ func (m *NIOSRangeModel) Flatten(ctx context.Context, from *coremodel.NIOSRangeE
 	m.SubscribeSettings = FlattenRangeSubscribeSettings(ctx, from.SubscribeSettings, diags)
 	m.UnknownClients = flex.FlattenStringPointerEmptyAsNull(from.UnknownClients)
 	m.UpdateDnsOnLeaseRenewal = flex.FlattenBoolPointer(from.UpdateDnsOnLeaseRenewal)
+	if from.UseDiscoveryBasicPollingSettings != nil && !*from.UseDiscoveryBasicPollingSettings {
+		m.DiscoveryBasicPollSettings = types.ObjectNull(RangeDiscoveryBasicPollSettingsAttrTypes)
+	}
+	if from.UseBlackoutSetting != nil && !*from.UseBlackoutSetting {
+		m.DiscoveryBlackoutSetting = types.ObjectNull(RangeDiscoveryBlackoutSettingAttrTypes)
+		m.PortControlBlackoutSetting = types.ObjectNull(RangePortControlBlackoutSettingAttrTypes)
+		m.SamePortControlDiscoveryBlackout = types.BoolNull()
+	}
 }
 
 // Flatten merges API response onto existing UDDI model.

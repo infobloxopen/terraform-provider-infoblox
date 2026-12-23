@@ -289,4 +289,14 @@ case "ttl" {
     }
   }
 
+  # Removing ttl restores the inherited value: plans null and sends use_ttl = false.
+  step {
+    nios {
+      name                = "{{random}}"
+      ipv6addr            = "2001:db8::1"
+      shared_record_group = infoblox_sharedrecord_group.parent_sharedrecord_group.nios.name
+    }
+    check_absent = ["nios.ttl"]
+  }
+
 }
