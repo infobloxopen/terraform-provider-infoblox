@@ -783,4 +783,13 @@ case "ttl" {
     }
   }
 
+  # Removing ttl restores the inherited value: plans null and sends use_ttl = false.
+  step {
+    nios {
+      name                = "{{random}}"
+      lb_preferred_method = "ROUND_ROBIN"
+    }
+    check_absent = ["nios.ttl"]
+  }
+
 }

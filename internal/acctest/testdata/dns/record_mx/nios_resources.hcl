@@ -447,6 +447,16 @@ case "ttl" {
     }
   }
 
+  # Removing ttl restores the inherited value: plans null and sends use_ttl = false.
+  step {
+    nios {
+      name           = "{{random2}}.${infoblox_zone_auth.test.nios.fqdn}"
+      mail_exchanger = "mail.example.com"
+      preference     = 10
+    }
+    check_absent = ["nios.ttl"]
+  }
+
 }
 
 case "view" {
