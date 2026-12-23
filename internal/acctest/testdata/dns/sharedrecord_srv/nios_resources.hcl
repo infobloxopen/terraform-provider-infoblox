@@ -419,6 +419,19 @@ case "ttl" {
     }
   }
 
+  # Removing ttl restores the inherited value: plans null and sends use_ttl = false.
+  step {
+    nios {
+      name                = "{{random}}.example.com"
+      port                = 80
+      priority            = 10
+      shared_record_group = infoblox_sharedrecord_group.parent_sharedrecord_group.nios.name
+      target              = "{{random2}}.target.com"
+      weight              = 10
+    }
+    check_absent = ["nios.ttl"]
+  }
+
 }
 
 case "weight" {

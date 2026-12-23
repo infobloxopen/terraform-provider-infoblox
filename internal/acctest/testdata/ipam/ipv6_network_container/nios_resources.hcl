@@ -802,6 +802,7 @@ case "same_port_control_discovery_blackout" {
     nios {
       network = "{{random_ipv6_network}}"
     }
+    check_absent = ["nios.same_port_control_discovery_blackout", "nios.discovery_blackout_setting", "nios.port_control_blackout_setting"]
   }
 
 }

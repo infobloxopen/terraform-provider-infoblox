@@ -25,6 +25,7 @@ import (
 	"github.com/infobloxopen/terraform-provider-infoblox/internal/flex"
 	immutable "github.com/infobloxopen/terraform-provider-infoblox/internal/planmodifiers/immutable"
 	importmod "github.com/infobloxopen/terraform-provider-infoblox/internal/planmodifiers/import"
+	"github.com/infobloxopen/terraform-provider-infoblox/internal/planmodifiers/inherited"
 	customvalidator "github.com/infobloxopen/terraform-provider-infoblox/internal/validator"
 )
 
@@ -200,15 +201,21 @@ var Ipv6rangeResourceNiosSchemaAttributes = map[string]schema.Attribute{
 		MarkdownDescription: "Determines whether a range is disabled or not. When this is set to False, the range is enabled.",
 	},
 	"discovery_basic_poll_settings": schema.SingleNestedAttribute{
-		Attributes:          Ipv6rangeDiscoveryBasicPollSettingsResourceSchemaAttributes,
-		Optional:            true,
-		Computed:            true,
+		Attributes: Ipv6rangeDiscoveryBasicPollSettingsResourceSchemaAttributes,
+		Optional:   true,
+		Computed:   true,
+		PlanModifiers: []planmodifier.Object{
+			inherited.NullWhenUnsetObject(),
+		},
 		MarkdownDescription: "",
 	},
 	"discovery_blackout_setting": schema.SingleNestedAttribute{
-		Attributes:          Ipv6rangeDiscoveryBlackoutSettingResourceSchemaAttributes,
-		Optional:            true,
-		Computed:            true,
+		Attributes: Ipv6rangeDiscoveryBlackoutSettingResourceSchemaAttributes,
+		Optional:   true,
+		Computed:   true,
+		PlanModifiers: []planmodifier.Object{
+			inherited.NullWhenUnsetObject(path.Root("nios").AtName("port_control_blackout_setting"), path.Root("nios").AtName("same_port_control_discovery_blackout")),
+		},
 		MarkdownDescription: "",
 	},
 	"discovery_member": schema.StringAttribute{
@@ -340,9 +347,12 @@ var Ipv6rangeResourceNiosSchemaAttributes = map[string]schema.Attribute{
 		MarkdownDescription: "This field contains the Option filters to be applied to this IPv6 range. The appliance uses the matching rules of these filters to select the address range from which it assigns a lease.",
 	},
 	"port_control_blackout_setting": schema.SingleNestedAttribute{
-		Attributes:          Ipv6rangePortControlBlackoutSettingResourceSchemaAttributes,
-		Optional:            true,
-		Computed:            true,
+		Attributes: Ipv6rangePortControlBlackoutSettingResourceSchemaAttributes,
+		Optional:   true,
+		Computed:   true,
+		PlanModifiers: []planmodifier.Object{
+			inherited.NullWhenUnsetObject(path.Root("nios").AtName("discovery_blackout_setting"), path.Root("nios").AtName("same_port_control_discovery_blackout")),
+		},
 		MarkdownDescription: "",
 	},
 	"recycle_leases": schema.BoolAttribute{
@@ -358,9 +368,11 @@ var Ipv6rangeResourceNiosSchemaAttributes = map[string]schema.Attribute{
 		MarkdownDescription: "Restarts the member service.",
 	},
 	"same_port_control_discovery_blackout": schema.BoolAttribute{
-		Optional:            true,
-		Computed:            true,
-		Default:             booldefault.StaticBool(false),
+		Optional: true,
+		Computed: true,
+		PlanModifiers: []planmodifier.Bool{
+			inherited.NullWhenUnsetBoolDefault(false, path.Root("nios").AtName("discovery_blackout_setting"), path.Root("nios").AtName("port_control_blackout_setting")),
+		},
 		MarkdownDescription: "If the field is set to True, the discovery blackout setting will be used for port control blackout setting.",
 	},
 	"server_association_type": schema.StringAttribute{
@@ -665,6 +677,14 @@ func (m *NIOSIpv6rangeModel) Flatten(ctx context.Context, from *coremodel.NIOSIp
 	m.StartAddr = flex.FlattenIPv6Address(from.StartAddr)
 	m.SubscribeSettings = FlattenIpv6rangeSubscribeSettings(ctx, from.SubscribeSettings, diags)
 	m.Template = flex.FlattenStringPointerEmptyAsNull(from.Template)
+	if from.UseDiscoveryBasicPollingSettings != nil && !*from.UseDiscoveryBasicPollingSettings {
+		m.DiscoveryBasicPollSettings = types.ObjectNull(Ipv6rangeDiscoveryBasicPollSettingsAttrTypes)
+	}
+	if from.UseBlackoutSetting != nil && !*from.UseBlackoutSetting {
+		m.DiscoveryBlackoutSetting = types.ObjectNull(Ipv6rangeDiscoveryBlackoutSettingAttrTypes)
+		m.PortControlBlackoutSetting = types.ObjectNull(Ipv6rangePortControlBlackoutSettingAttrTypes)
+		m.SamePortControlDiscoveryBlackout = types.BoolNull()
+	}
 }
 
 // Flatten merges API response onto existing UDDI model.

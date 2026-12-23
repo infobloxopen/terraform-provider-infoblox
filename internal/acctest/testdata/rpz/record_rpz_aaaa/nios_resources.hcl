@@ -296,6 +296,7 @@ case "ttl" {
       ipv6addr = "{{random_ipv6}}"
       rp_zone  = infoblox_zone_rp.test.nios.fqdn
     }
+    check_absent = ["nios.ttl"]
   }
 
 }

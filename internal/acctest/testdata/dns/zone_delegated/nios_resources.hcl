@@ -156,6 +156,15 @@ case "delegated_ttl" {
     }
   }
 
+  # Removing delegated_ttl restores the inherited value: plans null and sends use_delegated_ttl = false.
+  step {
+    nios {
+      fqdn        = "{{random2}}.${infoblox_zone_auth.test.nios.fqdn}"
+      delegate_to = [{ name = "{{random3}}.com", address = "10.0.0.1" }]
+    }
+    check_absent = ["nios.delegated_ttl"]
+  }
+
 }
 
 case "disable" {
