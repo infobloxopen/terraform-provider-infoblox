@@ -20,8 +20,31 @@ func ValidateZonePrefixConfig(fqdn, zoneFormat types.String, prefix attr.Value, 
 	}
 
 	network, err := netip.ParsePrefix(fqdn.ValueString())
-	classless := err == nil && network.Addr().Is4() && network.Bits() > 24 && network.Bits() < 32 &&
-		strings.EqualFold(zoneFormat.ValueString(), "IPV4")
+	isCIDR := err == nil
+	isClasslessIPv4 := isCIDR && network.Addr().Is4() && network.Bits() > 24 && network.Bits() < 32
+
+	// zone_format defaults to FORWARD. NIOS then accepts an address/cidr fqdn as the literal name of a
+	// forward zone ("10.0.0.0/25"), so no reverse zone is created and the prefix check never applies.
+	if isCIDR && (zoneFormat.IsNull() || strings.EqualFold(zoneFormat.ValueString(), "FORWARD")) {
+		want := `zone_format = "IPV6"`
+		if network.Addr().Is4() {
+			want = `zone_format = "IPV4"`
+		}
+		if isClasslessIPv4 {
+			octets := network.Addr().As4()
+			want += fmt.Sprintf(` and prefix = "%d/%d"`, octets[3], network.Bits())
+		}
+		diagnostics.AddAttributeWarning(
+			prefixPath.ParentPath().AtName("zone_format"),
+			"Reverse Zone Address With FORWARD zone_format",
+			fmt.Sprintf("fqdn %q is in address/cidr format, but zone_format is \"FORWARD\" (the default). "+
+				"NIOS creates a forward zone with that literal name, not a reverse zone. For a reverse zone, set %s.",
+				fqdn.ValueString(), want),
+		)
+		return
+	}
+
+	classless := isClasslessIPv4 && strings.EqualFold(zoneFormat.ValueString(), "IPV4")
 
 	switch {
 	case classless && prefix.IsNull():
