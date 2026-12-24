@@ -174,7 +174,7 @@ resource "infoblox_zone_auth" "example_with_acls" {
 
 Required:
 
-- `fqdn` (String) The name of this DNS zone. For a reverse zone, this is in "address/cidr" format. For other zones, this is in FQDN format. This value can be in unicode format. Note that for a reverse zone, the corresponding zone_format value should be set.
+- `fqdn` (String) The name of this DNS zone. For a reverse zone, this is in "address/cidr" format. For other zones, this is in FQDN format. This value can be in unicode format. Note that for a reverse zone, the corresponding zone_format value should be set. For a classless IPv4 reverse zone (RFC 2317, a netmask between 25 and 31 bits), prefix must also be set.
 
 Optional:
 

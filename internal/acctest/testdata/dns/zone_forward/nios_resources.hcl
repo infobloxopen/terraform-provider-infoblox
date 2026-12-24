@@ -512,38 +512,34 @@ case "ns_group" {
 }
 
 case "prefix" {
-  backend           = "nios"
-  parallel          = true
-  prerequisites_hcl = <<-PREREQ
-  resource "infoblox_zone_auth" "test" {
-    nios = {
-      fqdn = "{{random}}.com"
-    }
-  }
-  PREREQ
+  backend  = "nios"
+  parallel = true
 
   step {
     nios {
-      fqdn              = "{{random2}}.${infoblox_zone_auth.test.nios.fqdn}"
-      external_ns_group = "ensg1"
-      prefix            = "0-127"
+      fqdn        = "{{random_ipv4_network}}/29"
+      view        = "default"
+      zone_format = "IPV4"
+      forward_to  = [{ name = "example1.org", address = "10.1.0.1" }]
+      prefix      = "0/29"
     }
     check = {
-      "nios.prefix" = "0-127"
+      "nios.prefix" = "0/29"
     }
   }
 
   step {
     nios {
-      fqdn              = "{{random2}}.${infoblox_zone_auth.test.nios.fqdn}"
-      external_ns_group = "ensg1"
-      prefix            = "128/26"
+      fqdn        = "{{random_ipv4_network}}/29"
+      view        = "default"
+      zone_format = "IPV4"
+      forward_to  = [{ name = "example1.org", address = "10.1.0.1" }]
+      prefix      = "0-7"
     }
     check = {
-      "nios.prefix" = "128/26"
+      "nios.prefix" = "0-7"
     }
   }
-
 }
 
 case "view" {

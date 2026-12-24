@@ -302,26 +302,29 @@ case "prefix" {
 
   step {
     nios {
-      fqdn      = "{{random}}.com"
-      stub_from = [{ address = "1.1.1.1", name = "{{random2}}" }]
-      prefix    = "STUB-b"
+      fqdn        = "{{random_ipv4_network}}/29"
+      view        = "default"
+      zone_format = "IPV4"
+      stub_from   = [{ address = "1.1.1.1", name = "{{random2}}" }]
+      prefix      = "0/29"
     }
     check = {
-      "nios.prefix" = "STUB-b"
+      "nios.prefix" = "0/29"
     }
   }
 
   step {
     nios {
-      fqdn      = "{{random}}.com"
-      stub_from = [{ address = "1.1.1.1", name = "{{random2}}" }]
-      prefix    = "{{random3}}"
+      fqdn        = "{{random_ipv4_network}}/29"
+      view        = "default"
+      zone_format = "IPV4"
+      stub_from   = [{ address = "1.1.1.1", name = "{{random2}}" }]
+      prefix      = "0-7"
     }
     check = {
-      "nios.prefix" = "{{random3}}"
+      "nios.prefix" = "0-7"
     }
   }
-
 }
 
 case "stub_from" {

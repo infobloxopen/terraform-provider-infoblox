@@ -33,6 +33,8 @@ func validateZoneAuthNIOSConfig(ctx context.Context, m *NIOSZoneAuthModel, resp 
 		)
 	}
 
+	utils.ValidateZonePrefixConfig(m.Fqdn, m.ZoneFormat, m.Prefix, path.Root("nios").AtName("prefix"), &resp.Diagnostics)
+
 	// NIOS discards SOA values for zones with an external primary or without a primary.
 	hasSoaEmail := !m.SoaEmail.IsNull() && !m.SoaEmail.IsUnknown()
 	hasSoaSerialNumber := !m.SoaSerialNumber.IsNull() && !m.SoaSerialNumber.IsUnknown()
